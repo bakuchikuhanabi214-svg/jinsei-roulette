@@ -582,9 +582,15 @@ S('g','👵','同窓会','同窓会で昔の友だちと再会（+5万）',5);
 P();
 S('g','🪷','お布施','お寺にお布施をして心が満たされる（-5万だが幸運+15万）',10);
 S('goal','🏁','ゴール','お寺で穏やかな老後。ゴール（早い順にボーナス100万・50万・20万）',null,true);
-const LAST=B.length-1;
-const ZONES=[[0,17,'子ども時代','res'],[18,41,'青春・就職','cbd'],[42,80,'社会人','pen'],[81,122,'家族','koh'],[123,LAST,'老後','res']];
+let LAST=B.length-1;
+let ZONES=[[0,17,'子ども時代','res'],[18,41,'青春・就職','cbd'],[42,80,'社会人','pen'],[81,122,'家族','koh'],[123,LAST,'老後','res']];
 const zoneIdx=i=>ZONES.findIndex(z=>i>=z[0]&&i<=z[1]);
+
+// コースの長さ：ショートは大事なマス（★・ミニゲーム・出産・チャンス）を残して約半分に
+const FULLB=B.slice(),FULLZ=ZONES.map(z=>z.slice());let COURSE='full';
+const SHORTI=(()=>{let k=0;const o=[];FULLB.forEach((q,i)=>{if(i===0||i===FULLB.length-1||q.stop||q.t==='mg'||q.t==='kid'||q.t==='n'||(q.t==='bet'&&i%2)||(q.t==='pay'&&(k++%2===0))||(['g','b'].includes(q.t)&&i%3===0))o.push(i)});return o})();
+function setCourse(kind){COURSE=kind==='short'?'short':'full';const idx=COURSE==='short'?SHORTI:FULLB.map((q,i)=>i);B.length=0;idx.forEach(i=>B.push(FULLB[i]));LAST=B.length-1;
+ ZONES=FULLZ.map(z=>{let a=idx.findIndex(i=>i>=z[0]),b=-1;idx.forEach((i,k)=>{if(i<=z[1])b=k});return [a,b,z[2],z[3]]})}
 
 
 // ================= 状態・共通 =================
@@ -755,7 +761,7 @@ const LMK=[
  {k:'indep',n:'独立記念塔',x:-3,z:5,r:1.6,i:90},
  {k:'stadium',n:'オリンピックスタジアム',x:-18,z:1.4,r:3.2,i:30},
  {k:'rupp',n:'王立プノンペン大学・CJCC',x:-26.8,z:-10.2,r:2.6,i:15},
- {k:'puc',n:'PUC（パンニャサストラ大学）',x:-25.6,z:-15.6,r:1.9,i:13},
+ {k:'puc',n:'PUC（パニャサストラ大学）',x:-25.6,z:-15.6,r:1.9,i:13},
  {k:'russian',n:'ロシアンマーケット',x:-11.5,z:20.5,r:2.4,i:121},
  {k:'mall',n:'ショッピングモール',x:15.2,z:21.5,r:2.3,i:110},
  {k:'hotel',n:'岬の高級ホテル',x:22.8,z:-3.2,r:1.8,i:64},
@@ -839,10 +845,10 @@ function buildRoads(){
  ribbon(dense([[10.65,-33],[10.65,-12],[11.4,-3],[13.5,1.5]],1),1.1,.035,new T.MeshStandardMaterial({map:pv,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2}));
 }
 // ---- ボードのルート
-let TROT=[],TY=[],BRIDGE=[];
+let TROT=[],TY=[],BRIDGE=[],PATHD=[];
 function buildPath(){
  const curve=new T.CatmullRomCurve3(PATHC.map(p=>new T.Vector3(p[0],0,p[1])),false,'centripetal');
- TP=curve.getSpacedPoints(B.length-1);
+ TP=curve.getSpacedPoints(B.length-1);if(!PATHD.length)PATHD=curve.getSpacedPoints(280);
  BRIDGE=TP.map(p=>waterF(p.x,p.z)>-1.45);
  const DECK=.95;
  TY=TP.map((p,i)=>BRIDGE[i]?DECK:Math.max(0,groundY(p.x,p.z)));
@@ -950,7 +956,7 @@ function buildLandmarks(){
   else if(L.k==='stadium'){const pts=[new T.Vector2(2.2,0),new T.Vector2(3,0),new T.Vector2(3.2,1),new T.Vector2(2.4,1.05)];mk(g,new T.LatheGeometry(pts,32),mm('stad','#e8e4da'),0,0,0,1,1,.78);mk(g,new T.CircleGeometry(2.3,32),mm('pitch','#4f9a3a'),0,.06,0,1,1,.78).rotation.x=-Math.PI/2}
   else if(L.k==='rupp'){khmerHall(g,-.6,0,2.6,1.3,1.1,'#d9792b',2,false);mk(g,GBOX,mm('lawn','#5f9a3c'),-.6,.02,1.5,2.6,.04,1.3);
    mk(g,GBOX,mm('cjcc','#f4f4f0'),1.9,.65,.6,1.4,1.3,1.4);mk(g,GBOX,mm('cjccR','#c8102e'),1.9,1.33,.6,1.45,.08,1.45);signBoard(g,'RUPP',-.6,1.05,-.72,1.4,'#13284f');signBoard(g,'CJCC',1.9,.95,1.32,1.1,'#c8102e')}
-  else if(L.k==='puc'){ // パンニャサストラ大学：黄色い高層棟、各階に段々のひさしとバルコニー、入口にクメール破風
+  else if(L.k==='puc'){ // パニャサストラ大学：黄色い高層棟、各階に段々のひさしとバルコニー、入口にクメール破風
    const W=2.8,D=1.7,F=9,FH=.48,y0=.1,yel=mm('pucY','#e2b24a',{roughness:.8}),eave=mm('pucE','#3e2a20',{roughness:.7}),rail=mm('pucR','#f1ece0'),win=mm('pucW','#7a2f22',{roughness:.5});
    mk(g,GBOX,yel,0,y0+F*FH/2,0,W,F*FH,D);
    for(let f=1;f<=F;f++){const y=y0+f*FH;mk(g,GBOX,eave,0,y-.02,.05,W+.3,.05,D+.4).rotation.x=.08;
@@ -983,7 +989,7 @@ function buildCity(){
  BGOLD=new Batch(new T.MeshStandardMaterial({vertexColors:true,metalness:.6,roughness:.3}));
  BWOOD=new Batch(new T.MeshStandardMaterial({vertexColors:true,map:tx.wood,roughness:.9}));
  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
- const near=(x,z,r)=>{for(const p of TP)if((p.x-x)**2+(p.z-z)**2<r*r)return true;return false};
+ const near=(x,z,r)=>{for(const p of PATHD)if((p.x-x)**2+(p.z-z)**2<r*r)return true;return false};
  const inLM=(x,z,pad)=>LMK.some(L=>Math.hypot(L.x-x,L.z-z)<L.r+pad);
  const onRoad=(x,z,pad)=>ROADS.some(r=>{for(let i=0;i<r.p.length-1;i++)if(segD(x,z,r.p[i],r.p[i+1])<r.w/2+pad)return true;return false});
  const hc=homeCenter();
@@ -1192,9 +1198,28 @@ function initScene(){
  sun=new T.DirectionalLight('#fff1d0',1.15);sun.position.set(14,28,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
  Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,far:120});sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;scene.add(sun);scene.add(sun.target);
 
- buildPath();
+ setCourse(CFG.rules.course||'full');buildBoard();
  P0=new T.Vector3(-35,0,27.5);P0.y=groundY(P0.x,P0.z);
- buildTerrain();buildRoads();buildBridges();
+ buildTerrain();buildRoads();
+ buildPodium();buildLandmarks();buildCity();buildMovers();buildStage();
+ // 地名ラベル（全体マップの時だけ表示）
+ LMK.forEach(L=>{const s=textSprite(L.n,'#0a1630e6','#ffffff',2.1);s.material.depthTest=false;const top=L.k==='vattanac'?13.5:L.k==='hotel'?8.5:L.k==='kohpich'?9:5.5;s.position.set(L.x,L.g.position.y+top,L.z);s.userData.lm=1;scene.add(s);LABELS.push(s)});
+ [['トンレサップ川',14.6,-38],['メコン川',44,-30],['バサック川',13.5,34],['チャクトムック（川の合流点）',27,3]].forEach(([n,x,z])=>{const s=textSprite(n,'#1c4f6ee6','#e8f6ff',2.4);s.position.set(x,3,z);scene.add(s);LABELS.push(s)});
+ // 雲
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const cm=M('#ffffff',{flatShading:true,roughness:1});
+ for(let k=0;k<14;k++){const g=new T.Group();const n=3+Math.floor(rnd()*3);for(let j=0;j<n;j++){const s=new T.Mesh(new T.IcosahedronGeometry(2+rnd()*1.6,1),cm);s.position.set(j*2.6-n*1.2,rnd(),rnd()*2-1);s.scale.y=.6;g.add(s)}const ca=rnd()*Math.PI*2,cr=95+rnd()*40;g.userData.a=ca;g.userData.r=cr;g.position.set(OVC.x+Math.cos(ca)*cr,18+rnd()*14,OVC.z+Math.sin(ca)*cr);g.userData.v=.003+rnd()*.004;scene.add(g);clouds.push(g)}
+ ring=new T.Mesh(new T.TorusGeometry(1.3,.09,10,40),new T.MeshBasicMaterial({color:'#ffffff'}));ring.rotation.x=Math.PI/2;ring.position.y=.35;ring.visible=false;scene.add(ring);
+ marker=new T.Mesh(new T.ConeGeometry(.28,.5,4),new T.MeshBasicMaterial({color:'#d7141a',toneMapped:false}));marker.rotation.x=Math.PI;marker.visible=false;scene.add(marker);
+ new ResizeObserver(resize).observe(view);resize();
+ bindControls();
+ requestAnimationFrame(loop);
+}
+let BOARDOBJ=[];
+function buildBoard(){
+ BOARDOBJ.forEach(o=>scene.remove(o));tileMeshes.length=0;coins.length=0;for(let i=LABELS.length-1;i>=0;i--)if(LABELS[i].userData.zone)LABELS.splice(i,1);
+ const before=new Set(scene.children);
+ buildPath();buildBridges();
  // ボードのマス（道の傾きに合わせる）
  const walk=M('#a65a3a',{roughness:.95});
  for(let i=0;i<TP.length-1;i++){const a=TP[i],b=TP[i+1],L=Math.hypot(b.x-a.x,b.z-a.z);const m=new T.Mesh(GBOX,walk);m.position.set((a.x+b.x)/2,(a.y+b.y)/2+.06,(a.z+b.z)/2);m.scale.set(1.5,.12,L);m.rotation.set(-Math.atan2(b.y-a.y,L),Math.atan2(b.x-a.x,b.z-a.z),0,'YXZ');m.receiveShadow=true;scene.add(m)}
@@ -1206,21 +1231,10 @@ function initScene(){
   if(q.stop&&q.t!=='goal')flag(i,q.s);
  });
  arch(0,'START');arch(LAST,'GOAL');
- buildPodium();buildLandmarks();buildCity();buildMovers();buildStage();
- // 地名ラベル（全体マップの時だけ表示）
- LMK.forEach(L=>{const s=textSprite(L.n,'#0a1630e6','#ffffff',2.1);s.material.depthTest=false;const top=L.k==='vattanac'?13.5:L.k==='hotel'?8.5:L.k==='kohpich'?9:5.5;s.position.set(L.x,L.g.position.y+top,L.z);s.userData.lm=1;scene.add(s);LABELS.push(s)});
- [['トンレサップ川',14.6,-38],['メコン川',44,-30],['バサック川',13.5,34],['チャクトムック（川の合流点）',27,3]].forEach(([n,x,z])=>{const s=textSprite(n,'#1c4f6ee6','#e8f6ff',2.4);s.position.set(x,3,z);scene.add(s);LABELS.push(s)});
- ZONES.forEach(z=>{const v=new T.Vector3();for(let i=z[0];i<=z[1];i++)v.add(TP[i]);v.divideScalar(z[1]-z[0]+1);const s=textSprite(z[2],'#d7141ae6','#ffffff',2.4);s.position.set(v.x,11,v.z);scene.add(s);LABELS.push(s)});
- // 雲
- let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
- const cm=M('#ffffff',{flatShading:true,roughness:1});
- for(let k=0;k<14;k++){const g=new T.Group();const n=3+Math.floor(rnd()*3);for(let j=0;j<n;j++){const s=new T.Mesh(new T.IcosahedronGeometry(2+rnd()*1.6,1),cm);s.position.set(j*2.6-n*1.2,rnd(),rnd()*2-1);s.scale.y=.6;g.add(s)}const ca=rnd()*Math.PI*2,cr=95+rnd()*40;g.userData.a=ca;g.userData.r=cr;g.position.set(OVC.x+Math.cos(ca)*cr,18+rnd()*14,OVC.z+Math.sin(ca)*cr);g.userData.v=.003+rnd()*.004;scene.add(g);clouds.push(g)}
- ring=new T.Mesh(new T.TorusGeometry(1.3,.09,10,40),new T.MeshBasicMaterial({color:'#ffffff'}));ring.rotation.x=Math.PI/2;ring.position.y=.35;ring.visible=false;scene.add(ring);
- marker=new T.Mesh(new T.ConeGeometry(.28,.5,4),new T.MeshBasicMaterial({color:'#d7141a',toneMapped:false}));marker.rotation.x=Math.PI;marker.visible=false;scene.add(marker);
- new ResizeObserver(resize).observe(view);resize();
- bindControls();
- requestAnimationFrame(loop);
+ ZONES.forEach(z=>{const v=new T.Vector3();for(let i=z[0];i<=z[1];i++)v.add(TP[i]);v.divideScalar(z[1]-z[0]+1);const s=textSprite(z[2],'#d7141ae6','#ffffff',2.4);s.userData.zone=1;s.position.set(v.x,11,v.z);scene.add(s);LABELS.push(s)});
+ BOARDOBJ=scene.children.filter(o=>!before.has(o));
 }
+function applyCourse(k){if(k===COURSE)return;setCourse(k);if(scene)buildBoard()}
 const LABELS=[];let SANDM=null;
 // ---- マス：砂岩の台座に、クメール模様の金の縁取りと色の板
 const KN='០១២៣៤៥៦៧៨៩';
@@ -1664,7 +1678,7 @@ const RULEDEF=[
 ];
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 const LOOKKEYS=[['body',BODYS],['hairStyle',HAIRS],['outfit',OUTS],['acc',ACC],['face',FACES],['ride',RIDES]];
-function defaultCfg(){return{num:4,sel:0,players:[0,1,2,3].map(i=>({name:i?'CPU'+i:'あなた',cpu:i>0,look:DEFLOOK(i)})),rules:{money:100,scale:1,debt:1.2,order:'list',bonus:1}}}
+function defaultCfg(){return{num:4,sel:0,players:[0,1,2,3].map(i=>({name:i?'CPU'+i:'あなた',cpu:i>0,look:DEFLOOK(i)})),rules:{money:100,course:'full',scale:1,debt:1.2,order:'list',bonus:1}}}
 function cleanLook(lk,i){const d=DEFLOOK(i),o={};lk=lk||{};
  LOOKKEYS.forEach(([k,list])=>{o[k]=list.some(x=>x[0]===lk[k])?lk[k]:d[k]});
  o.cloth=CLOTH.includes(lk.cloth)||lk.cloth==='#212121'?lk.cloth:d.cloth;o.hair=HAIR.includes(lk.hair)?lk.hair:d.hair;o.skin=SKIN.includes(lk.skin)?lk.skin:d.skin;return o}
