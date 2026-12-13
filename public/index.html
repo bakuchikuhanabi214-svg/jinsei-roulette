@@ -426,6 +426,14 @@ const JOBS_B=[ // 大学を出てから
  {name:'起業家',icon:'🚀',sal:0,vary:10},
  {name:'TikToker',icon:'📱',sal:0,vary:8},
 ];
+const JOBS_C=[ // CJCC（日本語コース）から
+ {name:'日系企業の通訳',icon:'🗣️',sal:34},
+ {name:'日本語教師',icon:'🗾',sal:32},
+ {name:'日系工場のマネージャー',icon:'🏭',sal:40},
+ {name:'日本食レストラン店長',icon:'🍱',sal:20,vary:3},
+ {name:'日本人向けツアーガイド',icon:'🗺️',sal:16,vary:4},
+ {name:'日系IT企業のブリッジSE',icon:'🖥️',sal:44},
+];
 const HOUSES=[
  {name:'トゥールコークのショップハウス',icon:'🏘️',price:60,sell:55},
  {name:'チュロイチャンバーの一戸建て',icon:'🏡',price:110,sell:125},
@@ -457,7 +465,7 @@ P();
 S('g','🏅','運動会','学校の運動会で優勝（+5万）',5);
 S('bet','🎲','勝負','勝負マス：ルーレットで一発勝負',p=>bet(p));
 S('g','🎤','小バズ','TikTokの踊ってみたが小バズ（+10万）',10);
-S('stop','🎓','進路','【必ず止まる】高校卒業！大学に行く？すぐ働く？',p=>shinro(p),true);
+S('stop','🎓','進路','【必ず止まる】高校卒業！王立プノンペン大学・PUC・CJCC（日本語）に進学する？すぐ働く？',p=>shinro(p),true);
 // 青春・就職（大学〜市場〜ビジネス街）
 P();
 S('g','📖','英語','英語がペラペラになる（+10万）',10);
@@ -620,18 +628,10 @@ const view=$('#view');
 let scene,cam,renderer,sun,hemi,sea,sky,HOR,TP=[],tileMeshes=[],coins=[],clouds=[],anims=[],ring,marker,P0,PODH=[1.2,.8,.5];
 let camMode='title',podLabel=null;
 const OFF=[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]];
-const TCOL={start:'#e00025',goal:'#e00025',g:'#0b3fa8',b:'#a8233a',pay:'#0f8a5f',stop:'#d9a21b',kid:'#d6457a',bet:'#5b2aa0',n:'#0f7f86',mg:'#e8670c'};
+const TCOL={start:'#9e2a2b',goal:'#9e2a2b',g:'#2b5f9e',b:'#9a2f35',pay:'#2a7a4e',stop:'#b8862b',kid:'#b0577a',bet:'#56408e',n:'#2c6f7c',mg:'#c8622a'};
 const TAG={g:'いいこと',b:'わるいこと',pay:'給料ゲット',stop:'必ず止まる',kid:'お祝い',bet:'一発勝負',n:'チャンス',mg:'みんなで勝負',start:'START',goal:'GOAL'};
 const scaleTxt=s=>s.replace(/(\d+)万/g,(m,x)=>(+x*RULES.scale)+'万');
 function subOf(q){const m=q.d.match(/（([^（）]+)）/);return scaleTxt(m&&m[1].length<=9?m[1]:TAG[q.t])}
-function tileTex(q,i){const col=TCOL[q.t];return canvasTex(256,256,g=>{
- g.fillStyle='#111';g.fillRect(0,0,256,256);g.fillStyle=col;g.fillRect(8,8,240,240);
- g.save();g.globalAlpha=.13;g.fillStyle='#fff';for(let x=-260;x<260;x+=30){g.beginPath();g.moveTo(x,8);g.lineTo(x+14,8);g.lineTo(x+254,248);g.lineTo(x+240,248);g.fill()}g.restore();
- g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(18,18,220,220);
- g.fillStyle='#111';g.fillRect(18,18,56,38);g.fillStyle='#ffe600';g.font='900 26px "M PLUS 1p",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(i,46,38);
- const lab=q.s,fs=lab.length>4?46:lab.length>3?54:lab.length>2?62:70;g.font=`900 ${fs}px "M PLUS 1p",sans-serif`;g.lineJoin='round';g.lineWidth=14;g.strokeStyle='#111';g.strokeText(lab,128,118,224);g.fillStyle='#fff';g.fillText(lab,128,118,224);
- const sub=subOf(q);g.fillStyle='#111';g.fillRect(26,174,204,50);g.fillStyle=sub[0]==='+'?'#ffe600':sub[0]==='-'?'#ff8a8a':'#ffffff';g.font=`900 ${sub.length>7?22:sub.length>5?26:30}px "M PLUS 1p",sans-serif`;g.fillText(sub,128,200,194);
-})}
 function retexTiles(){tileMeshes.forEach(m=>{const mt=m.material[2];if(mt.map)mt.map.dispose();mt.map=tileTex(B[m.userData.i],m.userData.i);mt.needsUpdate=true})}
 const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o));
 const sh=m=>{m.castShadow=true;m.receiveShadow=true;return m};
@@ -754,7 +754,8 @@ const LMK=[
  {k:'central',n:'セントラルマーケット',x:-6.5,z:-6.6,r:2.6,i:35},
  {k:'indep',n:'独立記念塔',x:-3,z:5,r:1.6,i:90},
  {k:'stadium',n:'オリンピックスタジアム',x:-18,z:1.4,r:3.2,i:30},
- {k:'rupp',n:'王立プノンペン大学',x:-26.8,z:-10.2,r:2.2,i:15},
+ {k:'rupp',n:'王立プノンペン大学・CJCC',x:-26.8,z:-10.2,r:2.6,i:15},
+ {k:'puc',n:'PUC',x:-25.6,z:-15.4,r:1.6,i:13},
  {k:'russian',n:'ロシアンマーケット',x:-11.5,z:20.5,r:2.4,i:121},
  {k:'mall',n:'ショッピングモール',x:15.2,z:21.5,r:2.3,i:110},
  {k:'hotel',n:'岬の高級ホテル',x:22.8,z:-3.2,r:1.8,i:64},
@@ -799,7 +800,7 @@ function waterNormal(){const N=256,c=document.createElement('canvas');c.width=c.
 function buildTerrain(){
  const S=230,R=184,geo=new T.PlaneGeometry(S,S,R,R);geo.rotateX(-Math.PI/2);
  const pos=geo.attributes.position,cols=new Float32Array(pos.count*3),c=new T.Color(),c2=new T.Color();
- const CC={res:'#b9a888',cbd:'#a9a296',quay:'#c2b393',pen:'#8f9a5a',koh:'#b7b29c',rural:'#6e8c3a',bank:'#8d7552'};
+ const CC={res:'#a89573',cbd:'#9c9384',quay:'#b3a282',pen:'#8f9a5a',koh:'#b7b29c',rural:'#6e8c3a',bank:'#8d7552'};
  for(let i=0;i<pos.count;i++){const x=pos.getX(i)+OVC.x,z=pos.getZ(i)+OVC.z;pos.setX(i,x);pos.setZ(i,z);const y=groundY(x,z);pos.setY(i,y);
   const r=regionOf(x,z),n=Math.sin(x*.9+z*.3)*Math.sin(z*.7-x*.2);
   c.set(CC[r]);
@@ -809,7 +810,9 @@ function buildTerrain(){
   const far=Math.hypot(x-OVC.x,z-OVC.z);if(far>70)c.lerp(c2.set('#9aa36b'),smooth(70,110,far)*.6);
   cols[i*3]=c.r;cols[i*3+1]=c.g;cols[i*3+2]=c.b}
  geo.setAttribute('color',new T.BufferAttribute(cols,3));geo.computeVertexNormals();
- const m=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.95}));m.receiveShadow=true;scene.add(m);
+ const gd=canvasTex(256,256,g=>{g.fillStyle='#808080';g.fillRect(0,0,256,256);for(let k=0;k<5000;k++){const v=100+Math.random()*80|0;g.fillStyle=`rgba(${v},${v},${v},.35)`;g.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*3,1+Math.random()*3)}});gd.wrapS=gd.wrapT=T.RepeatWrapping;gd.repeat.set(70,70);gd.encoding=T.LinearEncoding;
+ const m=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,map:gd,color:'#ffffff'}));m.receiveShadow=true;scene.add(m);
+ m.material.onBeforeCompile=sh2=>{sh2.fragmentShader=sh2.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n vec4 texelColor=texture2D(map,vUv);diffuseColor.rgb*=0.55+texelColor.r*0.9;\n#endif')};
  // 川の水面（周りの空を映す）
  const wn=waterNormal();wn.repeat.set(40,40);
  const wm=new T.MeshStandardMaterial({color:'#3e6266',roughness:.07,metalness:.15,normalMap:wn,normalScale:new T.Vector2(.45,.45),envMapIntensity:1.5});
@@ -870,7 +873,9 @@ function shophouse(x,z,ry,rnd,tall){
  const cols=['#e9c97a','#ddd5c5','#efaa6a','#c9dac8','#e5b8a6','#f3efe4','#d7c27e','#bcd2de','#f0d6a8'];
  BW.add(GBOX,mtx(x,y+h/2,z,ry,w,h,d),cols[Math.floor(rnd()*cols.length)],boxUV(w,h,d,.48,.55));
  BP.add(GBOX,mtx(x,y+h+.05,z,ry,w+.04,.1,d+.04),'#8c8478');
- if(rnd()<.35)BP.add(GBOX,mtx(x+Math.sin(ry)*.2,y+h+.28,z+Math.cos(ry)*.2,ry,.4,.35,.4),'#d0d0cc');
+ if(rnd()<.45)BP.add(GCYL,mtx(x+Math.sin(ry)*.25,y+h+.3,z+Math.cos(ry)*.25,0,.32,.38,.32),['#e9edf0','#2f6fb3','#e8e2d0'][Math.floor(rnd()*3)]);
+ if(rnd()<.3)BP.add(GBOX,mtx(x-Math.sin(ry)*.3,y+h+.17,z-Math.cos(ry)*.3,ry,.3,.2,.22),'#c9ccd0');
+ if(rnd()<.6)BP.add(GBOX,mtx(x+Math.sin(ry)*(d/2+.03),y+.86,z+Math.cos(ry)*(d/2+.03),ry,w*.9,.22,.04),['#d7141a','#1e5fb3','#f2b134','#2e8b57','#ffffff','#e8670c'][Math.floor(rnd()*6)]);
  // 1階の日よけ
  BP.add(GBOX,mtx(x+Math.sin(ry)*(d/2+.12),y+.62,z+Math.cos(ry)*(d/2+.12),ry,w*.98,.04,.28,-.25),['#2f6fb3','#c0392b','#e8a13a','#2e8b57','#7a7a7a'][Math.floor(rnd()*5)]);
 }
@@ -943,7 +948,9 @@ function buildLandmarks(){
    for(let k=0;k<7;k++){const s=1.9-k*.22;mk(g,GBOX,k%2?sd2:sd,0,.3+k*.5,0,s,.5,s);for(const [cx,cz] of [[1,1],[1,-1],[-1,1],[-1,-1]])mk(g,GCONE,sd2,cx*s*.5,.65+k*.5,cz*s*.5,.18,.4,.18)}
    mk(g,GCONE,sd,0,4.3,0,.5,1.3,.5)}
   else if(L.k==='stadium'){const pts=[new T.Vector2(2.2,0),new T.Vector2(3,0),new T.Vector2(3.2,1),new T.Vector2(2.4,1.05)];mk(g,new T.LatheGeometry(pts,32),mm('stad','#e8e4da'),0,0,0,1,1,.78);mk(g,new T.CircleGeometry(2.3,32),mm('pitch','#4f9a3a'),0,.06,0,1,1,.78).rotation.x=-Math.PI/2}
-  else if(L.k==='rupp'){khmerHall(g,0,0,3.2,1.4,1.1,'#d9792b',2,false);mk(g,GBOX,mm('lawn','#5f9a3c'),0,.02,1.6,3.2,.04,1.4)}
+  else if(L.k==='rupp'){khmerHall(g,-.6,0,2.6,1.3,1.1,'#d9792b',2,false);mk(g,GBOX,mm('lawn','#5f9a3c'),-.6,.02,1.5,2.6,.04,1.3);
+   mk(g,GBOX,mm('cjcc','#f4f4f0'),1.9,.65,.6,1.4,1.3,1.4);mk(g,GBOX,mm('cjccR','#c8102e'),1.9,1.33,.6,1.45,.08,1.45);signBoard(g,'RUPP',-.6,1.05,-.72,1.4,'#13284f');signBoard(g,'CJCC',1.9,.95,1.32,1.1,'#c8102e')}
+  else if(L.k==='puc'){const gl=new T.MeshStandardMaterial({color:'#6f9fc0',roughness:.12,metalness:.5,envMapIntensity:1.3});mk(g,GBOX,gl,0,1.4,0,2,2.8,1.5);mk(g,GBOX,mm('pucF','#f2efe8'),0,.3,0,2.2,.6,1.7);mk(g,GBOX,mm('pucB','#1b3f8a'),0,2.9,0,2.05,.18,1.55);signBoard(g,'PUC',0,2.35,.77,1.2,'#1b3f8a')}
   else if(L.k==='russian'){for(let i=0;i<3;i++){mk(g,GBOX,mm('rmw','#d9d2c2'),(i-1)*1.4,.45,0,1.3,.9,3.6);mk(g,GROOF,mm('tin','#9aa3a8',{metalness:.5,roughness:.5}),(i-1)*1.4,.9,0,1.5,.55,3.8)}}
   else if(L.k==='mall'){mk(g,GBOX,mm('mallw','#eceae4'),0,1.1,0,4,2.2,3);const gl=new T.MeshStandardMaterial({color:'#7fa6b8',roughness:.1,metalness:.5});mk(g,GBOX,gl,0,1.1,-1.52,3.2,1.6,.05);mk(g,GBOX,mm('mallSign','#d7141a'),0,2.05,-1.56,1.6,.4,.05)}
   else if(L.k==='hotel'){const gl=new T.MeshStandardMaterial({color:'#e9e4d8',roughness:.4});mk(g,GCYL,gl,0,3.5,0,2.4,7,1.6);mk(g,new T.CylinderGeometry(.5,.5,1,12),new T.MeshStandardMaterial({color:'#7fb0c4',roughness:.1,metalness:.5}),0,3.5,0,2.42,6.6,1.62)}
@@ -952,6 +959,7 @@ function buildLandmarks(){
   else if(L.k==='goalwat'){khmerHall(g,0,0,1.6,2.8,1,'#d9792b',3,true,.6);stupa(g,-1.2,0,1.6,.55,'#f2efe6');stupa(g,1.2,0,-1.6,.55,'#f2efe6')}
  }
 }
+function signBoard(g,text,x,y,z,w,bg){const t=canvasTex(256,64,c=>{c.fillStyle=bg;c.fillRect(0,0,256,64);c.fillStyle='#fff';c.font='800 44px "Barlow Condensed",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,128,35)});const m=new T.Mesh(new T.PlaneGeometry(w,w/4),new T.MeshStandardMaterial({map:t,roughness:.6}));m.position.set(x,y,z);g.add(m);return m}
 function rainTreeG(g,x,z){const y=hillF(g.position.x+x,g.position.z+z)-g.position.y;mk(g,GICO,mm('leafA','#3f7a2e',{flatShading:true}),x,y+1.1,z,1.2,.85,1.2);mk(g,GCYL,mm('trunk','#5b4430'),x,y+.4,z,.18,.8,.18)}
 
 // ---- 街並みを配置
@@ -992,6 +1000,8 @@ function buildCity(){
  }
  // ワット・プノンの丘は木で覆う
  for(let k=0;k<26;k++){const a=rnd()*Math.PI*2,r=1.5+rnd()*3.3,x=HILL[0]+Math.cos(a)*r,z=HILL[1]+Math.sin(a)*r;if(!near(x,z,1.7)&&!inLM(x,z,.3))rainTree(x,z,rnd,.9)}
+ // リバーサイドの石積みの護岸
+ for(let z=-34;z<1.5;z+=1){const x=11.95+(z>-3?(z+3)*.5:0);BP.add(GBOX,mtx(x,WY+.35,z+.5,0,.35,1.5,1.02),z%2?'#b7ab92':'#aa9e86')}
  BW.build();BG.build();BP.build();BF.build();BGOLD.build();BWOOD.build(true);
 }
 // ---- 川を行く船、道を走るバイクとトゥクトゥク
@@ -1175,10 +1185,10 @@ function initScene(){
  P0=new T.Vector3(-35,0,27.5);P0.y=groundY(P0.x,P0.z);
  buildTerrain();buildRoads();buildBridges();
  // ボードのマス（道の傾きに合わせる）
- const walk=M('#ece3cc',{roughness:.9});
+ const walk=M('#a65a3a',{roughness:.95});
  for(let i=0;i<TP.length-1;i++){const a=TP[i],b=TP[i+1],L=Math.hypot(b.x-a.x,b.z-a.z);const m=new T.Mesh(GBOX,walk);m.position.set((a.x+b.x)/2,(a.y+b.y)/2+.06,(a.z+b.z)/2);m.scale.set(1.5,.12,L);m.rotation.set(-Math.atan2(b.y-a.y,L),Math.atan2(b.x-a.x,b.z-a.z),0,'YXZ');m.receiveShadow=true;scene.add(m)}
  B.forEach((q,i)=>{
-  const col=TCOL[q.t],top=tileTex(q,i),side=M(new T.Color(col).multiplyScalar(.55));
+  const top=tileTex(q,i),side=SANDM||(SANDM=M('#b89a68',{roughness:.9}));
   const a=TP[Math.max(0,i-1)],b=TP[Math.min(TP.length-1,i+1)],L=Math.hypot(b.x-a.x,b.z-a.z)||1;
   const t=sh(new T.Mesh(new T.BoxGeometry(2.3,.3,2.3),[side,side,new T.MeshStandardMaterial({map:top,roughness:.55}),side,side,side]));t.position.set(TP[i].x,TP[i].y+.15,TP[i].z);t.rotation.set(-Math.atan2(b.y-a.y,L)*.9,TROT[i],0,'YXZ');t.userData.i=i;scene.add(t);tileMeshes.push(t);
   if(q.t==='pay'){const c=new T.Mesh(new T.CylinderGeometry(.35,.35,.08,24),M('#ffd54a',{metalness:.4,roughness:.3,emissive:'#8a6400'}));c.rotation.x=Math.PI/2;c.position.set(TP[i].x,TP[i].y+2.1,TP[i].z);c.castShadow=true;scene.add(c);coins.push(c)}
@@ -1200,7 +1210,25 @@ function initScene(){
  bindControls();
  requestAnimationFrame(loop);
 }
-const LABELS=[];
+const LABELS=[];let SANDM=null;
+// ---- マス：砂岩の台座に、クメール模様の金の縁取りと色の板
+const KN='០១២៣៤៥៦៧៨៩';
+function tileTex(q,i){const col=TCOL[q.t]||'#555';return canvasTex(256,256,g=>{
+ g.fillStyle='#d8c296';g.fillRect(0,0,256,256);
+ for(let k=0;k<900;k++){g.fillStyle=`rgba(${90+Math.random()*60|0},${70+Math.random()*40|0},40,${Math.random()*.12})`;g.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*3,2)}
+ g.strokeStyle='#9c7b4a';g.lineWidth=4;g.strokeRect(6,6,244,244);
+ // 縁のクメール風の波模様
+ g.strokeStyle='#b8902f';g.lineWidth=3;for(let k=0;k<12;k++){const x=16+k*20;[[x,14],[x,242]].forEach(([a,b2])=>{g.beginPath();g.arc(a+10,b2,7,Math.PI,0,b2>128);g.stroke()});[[14,x],[242,x]].forEach(([a,b2])=>{g.beginPath();g.arc(a,b2+10,7,Math.PI/2,-Math.PI/2,a>128);g.stroke()})}
+ // 四隅の蓮
+ g.fillStyle='#c9a13a';[[22,22],[234,22],[22,234],[234,234]].forEach(([x,y])=>{for(let k=0;k<5;k++){g.save();g.translate(x,y);g.rotate(k/5*Math.PI*2);g.beginPath();g.ellipse(0,-6,3.5,7,0,0,7);g.fill();g.restore()}});
+ // 色の板
+ const gr=g.createLinearGradient(0,30,0,226);const c=new T.Color(col);gr.addColorStop(0,'#'+c.clone().offsetHSL(0,0,.06).getHexString());gr.addColorStop(1,'#'+c.clone().offsetHSL(0,0,-.08).getHexString());
+ rr(g,32,32,192,192,18);g.fillStyle=gr;g.fill();g.strokeStyle='#e8c35a';g.lineWidth=4;rr(g,38,38,180,180,14);g.stroke();
+ g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle='#e8c35a';g.font='800 20px "Barlow Condensed",sans-serif';g.fillText(String(i),128,56);
+ const lab=q.s,fs=lab.length>5?32:lab.length>4?38:lab.length>3?44:lab.length>2?52:58;g.font=`900 ${fs}px "M PLUS 1p",sans-serif`;g.lineJoin='round';g.lineWidth=8;g.strokeStyle='rgba(20,12,4,.55)';g.strokeText(lab,128,114,172);g.fillStyle='#fff8e6';g.fillText(lab,128,114,172);
+ const sub=subOf(q);rr(g,48,160,160,42,8);g.fillStyle='rgba(20,12,4,.45)';g.fill();g.fillStyle=sub[0]==='+'?'#ffe27a':sub[0]==='-'?'#ffb0a8':'#fff8e6';g.font=`900 ${sub.length>7?18:sub.length>5?22:26}px "M PLUS 1p",sans-serif`;g.fillText(sub,128,182,150);
+})}
 function buildStage(){const c=homeCenter();const pv=canvasTex(128,128,g=>{g.fillStyle='#d9ccb0';g.fillRect(0,0,128,128);g.strokeStyle='#bba98a';g.lineWidth=2;for(let i=0;i<=128;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,128);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(128,i);g.stroke()}});pv.wrapS=pv.wrapT=T.RepeatWrapping;pv.repeat.set(6,6);
  const pl=new T.Mesh(new T.CircleGeometry(5.2,40),new T.MeshStandardMaterial({map:pv,roughness:.9}));pl.rotation.x=-Math.PI/2;pl.position.set(c.x,c.y+.03,c.z);pl.receiveShadow=true;scene.add(pl);
  const rim=new T.Mesh(new T.RingGeometry(5.2,5.5,40),M('#d7141a'));rim.rotation.x=-Math.PI/2;rim.position.set(c.x,c.y+.035,c.z);scene.add(rim);
@@ -1366,14 +1394,16 @@ async function buyRide(p,kind,price){
  const i=await choose(p,`${RIDENAME[kind]}を買う？`,`今の移動手段：${RIDENAME[p.ride]||'徒歩'}`,[{label:`買う（-${price*RULES.scale}万）`,sub:kind==='car'?'ゴール時に30万で売れる':'見た目が変わるだけ。でも気分は最高'},{label:'買わない'}],()=>p.money>price*RULES.scale*1.3&&rng()<.6?0:1);
  if(i===0){curWhy=RIDENAME[kind];add(p,-price);setRide(p,kind);sfx('fanfare');log(`${nm(p)} は <b>${RIDENAME[kind]}</b> を手に入れた`);if(kind==='car')p.carVal=30}
 }
-async function shinro(p){
- const k=await choose(p,'高校卒業！進路を選べ','人生最初の大きな分かれ道。',[{label:'大学に進学（王立プノンペン大学）',sub:`奨学金の借金${100*RULES.scale}万。医者・ITエンジニアなど高収入の職業カードが引ける（就職は先のマス）`},{label:'すぐ働く',sub:`すぐに+${50*RULES.scale}万。トゥクトゥク運転手など、その場で職業カードを選ぶ`}],()=>rng()<.5?0:1);
- if(k===0){p.college=true;p.debt+=100*RULES.scale;log(`🎓 ${nm(p)} は大学へ（借金${100*RULES.scale}万）`);popup(p,'大学へ！','#ffffff');sfx('ding');renderPlayers()}
+const UNI={rupp:{n:'王立プノンペン大学（RUPP）',debt:100,sub:'国立。大卒の職業カード3枚から選べる'},puc:{n:'PUC（私立・英語で授業）',debt:160,sub:'学費は高いが、大卒の職業カードを4枚から選べる'},cjcc:{n:'CJCC（日本語コース）',debt:40,sub:'学費は安い。日系企業・日本語を使う職業カードが引ける'}};
+async function shinro(p){const s=RULES.scale,keys=['rupp','puc','cjcc'];
+ const opts=keys.map(k=>({label:UNI[k].n,sub:`奨学金の借金${UNI[k].debt*s}万。${UNI[k].sub}（就職は先のマス）`}));opts.push({label:'すぐ働く',sub:`すぐに+${50*s}万。トゥクトゥク運転手など、その場で職業カードを選ぶ`});
+ const k=await choose(p,'高校卒業！進路を選べ','人生最初の大きな分かれ道。',opts,()=>Math.floor(rng()*4));
+ if(k<3){const u=keys[k];p.college=u;p.debt+=UNI[u].debt*s;log(`🎓 ${nm(p)} は ${UNI[u].n} へ（借金${UNI[u].debt*s}万）`);popup(p,u==='rupp'?'RUPPへ！':u==='puc'?'PUCへ！':'CJCCへ！','#ffffff');sfx('ding');renderPlayers()}
  else{log(`💪 ${nm(p)} はすぐ働く`);curWhy='すぐ働く';add(p,50);curWhy='';await jobSelect(p,false)}
 }
 async function jobSelect(p,isChange){
  if(isChange&&!p.job)isChange=false;
- const pool=shuffle([...(p.college?JOBS_B:JOBS_A)]).filter(j=>!isChange||j!==p.job).slice(0,3);
+ const pool=shuffle([...(p.college==='cjcc'?JOBS_C:p.college?JOBS_B:JOBS_A)]).filter(j=>!isChange||j!==p.job).slice(0,p.college==='puc'?4:3);
  const opts=pool.map(j=>({label:`${j.icon} ${j.name}`,sub:jobDesc(j)+(j.ride?`／${RIDENAME[j.ride]}に乗れる`:'')}));
  if(isChange)opts.push({label:`いまの仕事を続ける`,sub:`${p.job.name}：${jobDesc(p.job)}`});
  const best=pool.reduce((a,j,i)=>expect(j)>expect(pool[a])?i:a,0);
@@ -1483,7 +1513,7 @@ function rulesHTML(){const r=CFG.rules,s=r.scale,c=(t,l)=>`<span class="rtile" s
 <h3>1. ルーレットを回す</h3><p>自分の番になったら、右（スマホでは下）のルーレットを<b>指でスワイプ</b>して回します。タップやスペースキーでもOK。出た数だけマスを進みます。進むときはキャラの上に 1、2、3… と数が出ます。</p>
 <h3>2. マスの種類</h3><div class="rgrid">${c('g','いいこと')}<span>お金がもらえる</span>${c('b','わるいこと')}<span>お金がへる</span>${c('pay','給料日')}<span><b>通るだけで</b>給料がもらえる（学生はおこづかい）</span>${c('stop','★必ず止まる')}<span>進路・就職・結婚・マイホーム。<b>出た数が残っていても、ここで止まります</b></span>${c('kid','お祝い')}<span>子どもが生まれ、全員からお祝い金</span>${c('bet','一発勝負')}<span>ルーレットで大勝ち／大負け</span>${c('n','チャンス')}<span>転職・バイク・高級車など</span>${c('mg','ミニゲーム')}<span>止まると<b>全員参加のミニゲーム</b>。1位+${30*s}万・2位+${10*s}万</span></div>
 <h3>3. 人生の流れ</h3><p>子ども時代（トゥールコーク）→ ★進路（大学か、すぐ働くか）→ ビジネス街で★就職 → ワット・プノンの丘と日本橋を越えてチュロイチャンバーで★結婚 → リバーサイド・王宮・独立記念塔を通ってコッ・ピッで★マイホーム → ロシアンマーケットを抜けてお寺でゴール。</p>
-<h3>4. 職業</h3><p><b>すぐ働く</b>とトゥクトゥク運転手・縫製工場・屋台などから選べ、早くからお金が入ります。<b>大学</b>は借金${100*s}万を背負いますが、医者・ITエンジニア・銀行員など給料の高い職業カードが引けます。トゥクトゥク運転手やモトドップになると、キャラが仕事の乗り物に乗りかえます。</p>
+<h3>4. 職業</h3><p><b>すぐ働く</b>とトゥクトゥク運転手・縫製工場・屋台などから選べ、早くからお金が入ります。進学先は3つ。<b>王立プノンペン大学</b>（借金${100*s}万・大卒カード3枚）、<b>PUC</b>（借金${160*s}万・大卒カード4枚から選べる）、<b>CJCC</b>（借金${40*s}万・日系企業や日本語の仕事）。大卒カードには医者・ITエンジニア・銀行員など給料の高い職業があります。トゥクトゥク運転手やモトドップになると、キャラが仕事の乗り物に乗りかえます。</p>
 <h3>5. お金が足りないとき</h3><p>自動で${50*s}万ずつ借金します。借金はゴール時に${r.debt}倍で返します。</p>
 <h3>6. 勝ち負けの決まり方</h3><p><b>総資産</b> ＝ 所持金 ＋ 家の売値 ＋ 子ども1人${20*s}万 ＋ 高級車の売値 − 借金×${r.debt}${r.bonus?`。早くゴールした順に ${100*s}万・${50*s}万・${20*s}万 のボーナス`:''}。</p>
 <h3>操作</h3><p>盤面はドラッグで回転、ピンチ・ホイールで拡大。「全体マップ」でプノンペン全体を見渡せます。マスをタップすると内容が出ます。</p></div>`}
@@ -1691,7 +1721,11 @@ let inputIdx=0;
 function myCid(){let c=null;try{c=sessionStorage.getItem('jr_cid')}catch(e){}if(!c){c=Math.random().toString(36).slice(2,12);try{sessionStorage.setItem('jr_cid',c)}catch(e){}}return c}
 function setNet(s){NET.st=s;const el=$('#netSt');if(el)el.textContent=s}
 function netSend(o){if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(o))}
-function netProfile(){const me=CFG.players[0];netSend({t:'profile',name:me.name||'ゲスト',look:me.look})}
+function netProfile(){const me=CFG.players[0];netSend({t:'profile',name:me.name||'ゲスト',look:me.look,vote:spI,smode:NET.smode||'host'})}
+// オンラインの速度：ホストが決める or みんなの投票（同票ならホストの票）
+function speedMode(){const h=NET.members.find(m=>m.cid===NET.host);return NET.pub?'vote':(h&&h.smode)||'host'}
+function speedOf(){const h=NET.members.find(m=>m.cid===NET.host),hv=h?h.vote|0:spI;if(speedMode()==='host')return hv;const c=[0,0,0];NET.members.forEach(m=>c[[0,1,2].includes(m.vote)?m.vote:0]++);const mx=Math.max(...c),t=[0,1,2].filter(i=>c[i]===mx);return t.includes(hv)?hv:t[0]}
+function setSpeed(i){spI=i;SPEED=SP[i][0];$('#speedBtn').textContent='速度：'+SP[i][1];const mb=document.querySelector('#mctrl [data-proxy=speedBtn]');if(mb)mb.textContent=SP[i][1]}
 function netClose(){clearInterval(NET.ping);clearInterval(NET.cdT);NET.cd=0;if(NET.ws){const w=NET.ws;NET.ws=null;try{w.close()}catch(e){}}NET.code=null;NET.members=[];NET.host=null}
 function offlineHint(){return /claude|anthropic|localhost|127\.0\.0\.1|^$/.test(location.hostname)&&API_BASE===SERVER_FALLBACK?'（Claudeの画面ではオンライン対戦は使えません。公開版のサイトで遊んでください）':''}
 async function netApi(p){const r=await fetch(API_BASE+'/api/'+p,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
@@ -1741,12 +1775,12 @@ function hostStart(total){
  const slots=NET.members.slice(0,4).map(m=>({cid:m.cid,name:m.name,look:m.look}));
  total=Math.max(2,Math.min(4,Math.max(total|0,slots.length)));
  while(slots.length<total){const i=slots.length;slots.push({cid:null,name:'CPU'+i,look:DEFLOOK(i)})}
- netSend({t:'start',seed:(Math.random()*4294967296)>>>0,slots,rules:CFG.rules});
+ netSend({t:'start',seed:(Math.random()*4294967296)>>>0,slots,rules:Object.assign({},CFG.rules,{speed:speedOf()})});
 }
 function cleanRules(r){const o={};RULEDEF.forEach(d=>{const v=r&&r[d.k];o[d.k]=d.opts.some(x=>x[0]===v)?v:defaultCfg().rules[d.k]});return o}
 function beginOnline(m){
  NET.online=true;NET.buf.clear();NET.waiters.clear();NET.waitCid.clear();NET.left=new Set();inputIdx=0;
- rng=mulberry32(m.seed>>>0);RULES=cleanRules(m.rules);
+ rng=mulberry32(m.seed>>>0);RULES=cleanRules(m.rules);{const si=m.rules&&[0,1,2].includes(m.rules.speed)?m.rules.speed:0;setSpeed(si);log(`📡 ゲーム速度は全員「${SP[si][1]}」に統一`)}
  const cfg=(m.slots||[]).slice(0,4).map((s,i)=>({name:String(s.name||'P'+(i+1)).slice(0,8)||'P'+(i+1),cpu:!s.cid,local:s.cid===NET.cid,cid:s.cid||null,look:cleanLook(s.look,i)}));
  audioInit();bgmStart();sfx('news');
  $('#home').classList.add('hidden');$('#stage').classList.remove('homeMode');if(ring){ring.visible=false;ring.scale.setScalar(1)}
@@ -1764,6 +1798,10 @@ function renderOnline(){
   const isHost=NET.host===NET.cid;
   h+=`<div class="oroom"><div class="olab">${NET.pub?'クイックマッチ':'ルームマッチ'}　ルームコード</div><div class="ocode">${esc(NET.code)}</div>${NET.pub?'':'<button id="oCopy">コードをコピー</button>'}</div>
   <div class="fl">参加者 ${NET.members.length}/4</div><div class="olist">${NET.members.map((m,i)=>`<div class="om" style="--c:${PCOL[i]}"><b>${esc(m.name||'ゲスト')}</b>${m.cid===NET.host?'<span>ホスト</span>':''}${m.cid===NET.cid?'<span class="me">あなた</span>':''}</div>`).join('')}${Array.from({length:Math.max(0,4-NET.members.length)},()=>'<div class="om empty">募集中…</div>').join('')}</div>`;
+  {const mode=speedMode(),c=[0,0,0];NET.members.forEach(m=>c[[0,1,2].includes(m.vote)?m.vote:0]++);h+=`<div class="fl">ゲーム速度（全員共通）</div>`;
+   if(isHost&&!NET.pub)h+=`<div class="seg" id="oSmode">${segHTML([['host','ホストが決める'],['vote','みんなで投票']],mode)}</div>`;
+   if(mode==='host'){if(isHost)h+=`<div class="seg" id="oVote" style="margin-top:6px">${segHTML(SP.map((s,i)=>[i,s[1]]),spI)}</div>`;else h+=`<p class="onote">ホストが決めます：<b>${SP[speedOf()][1]}</b></p>`}
+   else h+=`<div class="seg" id="oVote" style="margin-top:6px">${segHTML(SP.map((s,i)=>[i,`${s[1]}（${c[i]}票）`]),spI)}</div><p class="onote">いまの結果：<b>${SP[speedOf()][1]}</b>（同票ならホストの票を優先）</p>`}
   if(isHost&&!NET.pub)h+=`<div class="fl">人数（足りない分はCPU）</div><div class="seg" id="oNum">${segHTML([[2,'2人'],[3,'3人'],[4,'4人']],Math.max(NET.num,NET.members.length))}</div><button class="obig" id="oStart">この人数で放送開始</button>`;
   else if(isHost&&NET.pub)h+=`<p class="onote" id="netCd">${NET.members.length>=2?'まもなく開始…':'対戦相手を待っています…（1人でもCPU相手に始められます）'}</p><button class="obig" id="oStart">今すぐ開始（足りない分はCPU）</button>`;
   else h+=`<p class="onote">ホストが開始するのを待っています…</p>`;
@@ -1782,12 +1820,14 @@ $('#home').addEventListener('click',e=>{
  else if(b.id==='oLeave'){sfx('click');netClose();setNet('ルームから出ました');renderOnline()}
  else if(b.id==='oStart'){sfx('click');hostStart(NET.pub?4:Math.max(NET.num,NET.members.length))}
  else if(b.id==='oCopy'){try{navigator.clipboard.writeText(NET.code).then(()=>setNet('コピーしました'),()=>setNet('コピーできませんでした。コードを直接伝えてください'))}catch(x){setNet('コピーできませんでした')}}
+ else if(b.parentElement&&b.parentElement.id==='oSmode'){NET.smode=b.dataset.v;sfx('click');netProfile()}
+ else if(b.parentElement&&b.parentElement.id==='oVote'){setSpeed(+b.dataset.v);sfx('click');netProfile()}
  else if(b.parentElement&&b.parentElement.id==='oNum'){NET.num=+b.dataset.v;sfx('click');renderOnline()}
 });
 $('#home').addEventListener('input',e=>{if(e.target.id!=='oName')return;CFG.players[0].name=e.target.value.slice(0,8);saveCfg();clearTimeout(nameT);nameT=setTimeout(()=>{rebuildChar(0,true);netProfile()},350)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='oCode'){netJoin(document.activeElement.value,false)}});
 const SP=[[1,'ふつう'],[.45,'はやい'],[.15,'爆速']];let spI=0;
-$('#speedBtn').onclick=()=>{audioInit();sfx('click');spI=(spI+1)%SP.length;SPEED=SP[spI][0];$('#speedBtn').textContent='速度：'+SP[spI][1];const mb=document.querySelector('#mctrl [data-proxy=speedBtn]');if(mb)mb.textContent=SP[spI][1]};
+$('#speedBtn').onclick=()=>{audioInit();sfx('click');if(NET.online){turnSub('オンライン対戦中は速度を変えられません（全員共通の速度です）');return}spI=(spI+1)%SP.length;SPEED=SP[spI][0];$('#speedBtn').textContent='速度：'+SP[spI][1];const mb=document.querySelector('#mctrl [data-proxy=speedBtn]');if(mb)mb.textContent=SP[spI][1]};
 function audioBtns(){$('#bgmBtn').classList.toggle('off',!AU.bgmOn);$('#seBtn').classList.toggle('off',!AU.seOn)}
 $('#bgmBtn').onclick=()=>{audioInit();AU.bgmOn=!AU.bgmOn;store.set('jr_bgm',AU.bgmOn);if(AU.ctx){const g=AU.bgm.gain;g.cancelScheduledValues(AU.ctx.currentTime);g.value=AU.bgmOn?.3:0}audioBtns()};
 $('#seBtn').onclick=()=>{audioInit();AU.seOn=!AU.seOn;store.set('jr_se',AU.seOn);if(AU.ctx)AU.se.gain.value=AU.seOn?.6:0;audioBtns();sfx('click')};

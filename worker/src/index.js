@@ -120,7 +120,7 @@ export class Room {
       host: this.host(),
       phase: this.phase,
       pub: this.pub,
-      members: this.members.map((m) => ({ cid: m.cid, name: m.name, look: m.look })),
+      members: this.members.map((m) => ({ cid: m.cid, name: m.name, look: m.look, vote: m.vote | 0, smode: m.smode || 'host' })),
     });
   }
 
@@ -137,6 +137,8 @@ export class Room {
     if (msg.t === 'profile') {
       mem.name = String(msg.name || '').slice(0, 8) || 'ゲスト';
       mem.look = msg.look && typeof msg.look === 'object' ? msg.look : null;
+      mem.vote = [0, 1, 2].includes(msg.vote) ? msg.vote : 0; // 希望するゲーム速度
+      mem.smode = msg.smode === 'vote' ? 'vote' : 'host';     // 速度の決め方（ホストの値が使われる）
       this.broadcastMembers();
       return;
     }
