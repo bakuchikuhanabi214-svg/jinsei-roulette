@@ -4,9 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>人生ルーレット</title>
+<meta name="description" content="プノンペンで生まれ、プノンペンで老いる。3Dのプノンペンを舞台にした人生すごろく。オンラインで最大4人対戦、ミニゲーム、英語・クメール語対応。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="人生ルーレット プノンペン版">
+<meta property="og:description" content="プノンペンで生まれ、プノンペンで老いる。3Dの人生すごろく。オンラインで最大4人対戦。">
+<meta property="og:url" content="https://jinsei.emojiclash.com/">
+<meta property="og:image" content="https://jinsei.emojiclash.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jinsei.emojiclash.com/og.jpg">
 <meta name="claude:search" content="ルーレットを回して3Dの島のマップを進み、就職・結婚・マイホーム・子ども・勝負マスなどのイベントを経てゴール時の総資産を競うブラウザ用ボードゲーム。最大4人のキャラクターがマス目の道を跳ねながら進み、BGMと効果音、クイックマッチとルームコードでのオンライン対戦、報道特番風のL字画面と速報テロップ、ニュースの流れ字幕、着せ替えできる12種類以上のキャラクター、時間帯で変わる空、最後の表彰式がある。CPU対戦にも対応した人生すごろく系パーティーゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@700;800;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@700;800;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Barlow+Condensed:wght@600;800&family=Noto+Sans+Khmer:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#1c1540;--panel:#2a2160;--ink:#fbf7ff;--sub:#c9bfee;--acc:#ffcf33;--pink:#ff4f8b}
 *{box-sizing:border-box;min-width:0}
@@ -20,7 +30,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <body>
 <style>
 html,body{height:100%;overflow:hidden;background:#0a1630}
-body{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;color:#fff}
+body{font-family:"Zen Kaku Gothic New","Noto Sans Khmer",sans-serif;font-weight:700;color:#fff}
 .bc{font-family:"Barlow Condensed",sans-serif}
 #stage{position:fixed;inset:0;background:#0a1630}
 #view{position:absolute;left:0;top:0;right:320px;bottom:112px;background:#8fd3ff;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
@@ -149,7 +159,7 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;color:#fff}
 <div id="ctrl"><button id="bgmBtn">BGM</button><button id="seBtn">効果音</button><button id="speedBtn">速度：ふつう</button><button id="ovBtn">全体マップ</button><button id="logBtn">履歴</button><button id="rulesBtn">ルール</button><button id="homeBtn">ホーム</button></div>
 </aside>
 <div id="bottom">
-<div id="turnRow"><span class="k">手番</span><span class="who" id="turnWho"><i></i><span>-</span></span><span class="st" id="turnSt">放送開始までお待ちください</span><span class="rest" id="turnRest"></span></div>
+<div id="turnRow"><span class="k">手番</span><span class="who" id="turnWho"><i></i><span>-</span></span><span class="st" id="turnSt">放送開始までお待ちください</span><span id="tlim" style="color:#ff8a8a;font-weight:900"></span><span class="rest" id="turnRest"></span></div>
 <div id="tick"><span class="lb">ニュース</span><div class="wrap"><span id="tickIn">人生報道スペシャル　まもなく放送開始</span></div></div>
 </div>
 </div>
@@ -182,6 +192,9 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;color:#fff}
 <div id="modal" class="ov hidden"><div class="box"><h2><span id="mTitle"></span></h2><div class="bd"><div id="mDesc"></div><div id="mOpts"></div></div></div></div>
 <style>
 #home{position:fixed;inset:0;z-index:9;pointer-events:none}
+.lng{margin-left:auto;display:flex;gap:4px}.lng button{min-height:30px;border:1px solid #9fc3ff;background:none;color:#c8d6f0;border-radius:0;font:700 12px 'Zen Kaku Gothic New','Noto Sans Khmer',sans-serif;padding:0 8px;cursor:pointer}.lng button.on{background:#fff;color:#0a1630}
+.shr{display:flex;gap:8px;margin-top:10px}.shr button{flex:1;min-height:48px;border:0;border-radius:0;font:900 15px 'Zen Kaku Gothic New','Noto Sans Khmer',sans-serif;cursor:pointer;background:#0a1630;color:#fff}.shr button.x{background:#111}
+.mgask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0a1630e6;color:#fff;font-weight:900}.mgask p{font-size:22px;margin:0}.mgask div{display:flex;align-items:center;gap:16px}.mgask div button{width:64px;height:64px;font-size:32px;border:0;background:#d7141a;color:#fff}.mgask b{font:800 56px 'Barlow Condensed',sans-serif;min-width:80px;text-align:center}.mgask .big{width:auto;padding:0 24px}
 #home.hidden{display:none}
 .hp{pointer-events:auto;position:absolute;left:0;top:0;bottom:0;width:min(480px,100%);background:#fff;color:#0a1630;display:flex;flex-direction:column;box-shadow:8px 0 30px #0005}
 .hp .hd{background:#0a1630;color:#fff;padding:16px 20px 14px;border-bottom:5px solid #d7141a}
@@ -244,6 +257,9 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;color:#fff}
 <div id="rulesOv" class="ov hidden"><div class="box"><h2><span>遊び方・ルール</span></h2><div class="bd"><div id="rulesBody"></div><button class="big" id="rulesClose" style="margin-top:12px">閉じる</button></div></div></div>
 <style>
 #wheel{touch-action:none}
+html[lang=km] *{letter-spacing:0!important}
+html[lang=en] #wheelArea.swipeMode #wheelBox::after{content:'SWIPE!'}
+html[lang=km] #wheelArea.swipeMode #wheelBox::after{content:'អូស!'}
 #home input[type=text]{background:#fff;color:#0a1630;color-scheme:light}
 #wheelArea.swipeMode #wheelBox::after{content:"スワイプ！";position:absolute;left:50%;bottom:-6px;transform:translate(-50%,100%);font:900 13px "Zen Kaku Gothic New",sans-serif;color:#ffe14d;white-space:nowrap;pointer-events:none;animation:pulse 1s infinite}
 @media(max-width:899px){
@@ -265,7 +281,7 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;color:#fff}
 </style>
 <div id="home">
 <div class="hp">
-<div class="hd"><div class="row1"><span class="lv">LIVE</span><span class="pg">人生TV　人生報道スペシャル</span></div><div class="hlogo">人生ルーレット</div><div class="hsub">プノンペンで生まれ、プノンペンで老いる。4人の人生を生中継</div></div>
+<div class="hd"><div class="row1"><span class="lv">LIVE</span><span class="pg">人生TV　人生報道スペシャル</span><span class="lng"><button data-lang="ja">日本語</button><button data-lang="en">EN</button><button data-lang="km">ខ្មែរ</button></span></div><div class="hlogo">人生ルーレット</div><div class="hsub">プノンペンで生まれ、プノンペンで老いる。4人の人生を生中継</div></div>
 <div class="tabs" role="tablist"><button data-tab="p" class="on">出演者</button><button data-tab="r">設定</button><button data-tab="h">遊び方</button><button data-tab="o">オンライン</button></div>
 <div class="hb">
 <div id="tabP">
@@ -298,9 +314,56 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;color:#fff}
 <script>
 {
 const $=s=>document.querySelector(s);
+// ================= 多言語（日本語・English・ខ្មែរ） =================
+const LANG=(()=>{try{const s=localStorage.getItem('jr_lang');if(['ja','en','km'].includes(s))return s}catch(e){}const n=(navigator.language||'').toLowerCase();return n.startsWith('ja')?'ja':n.startsWith('km')?'km':'en'})();
+const I18N=[["子ども時代（トゥールコーク）→ ★進路（大学か、すぐ働くか）→ ビジネス街で★就職 → ワット・プノンの丘と日本橋を越えてチュロイチャンバーで★結婚 → リバーサイド・王宮・独立記念塔を通ってコッ・ピッで★マイホーム → ロシアンマーケットを抜けてお寺でゴール。","Childhood (Toul Kork) → ★Path (university or work) → ★Job in the business district → over Wat Phnom hill and the Japanese Bridge to ★Wedding in Chroy Changvar → past Riverside, the Royal Palace and Independence Monument to ★Home on Koh Pich → through the Russian Market to the goal at the pagoda.","កុមារភាព (ទួលគោក) → ★ផ្លូវជីវិត (សាកលវិទ្យាល័យ ឬធ្វើការ) → ★ការងារនៅតំបន់ពាណិជ្ជកម្ម → ឆ្លងភ្នំវត្តភ្នំ និងស្ពានជប៉ុន ទៅ ★រៀបការនៅជ្រោយចង្វារ → ឆ្លងមាត់ទន្លេ ព្រះបរមរាជវាំង និងវិមានឯករាជ្យ ទៅ ★ផ្ទះនៅកោះពេជ្រ → ឆ្លងផ្សារទួលទំពូង ដល់គោលដៅនៅវត្ត។"],["・日系企業や日本語の仕事）。大卒カードには医者・ITエンジニア・銀行員など給料の高い職業があります。トゥクトゥク運転手やモトドップになると、キャラが仕事の乗り物に乗りかえます。",", Japanese-company and Japanese-language jobs). Graduate cards include high-paying jobs such as doctor, IT engineer and banker. Tuk-tuk drivers and motodops switch to their work vehicle.",", ការងារក្រុមហ៊ុនជប៉ុន និងភាសាជប៉ុន)។ កាតបញ្ចប់ការសិក្សាមានការងារប្រាក់ខែខ្ពស់ ដូចជាវេជ្ជបណ្ឌិត វិស្វករ IT និងបុគ្គលិកធនាគារ។ អ្នកបើកតុកតុក និងម៉ូតូឌុប នឹងប្តូរទៅជិះយានធ្វើការ។"],["して回します。タップやスペースキーでもOK。出た数だけマスを進みます。進むときはキャラの上に 1、2、3… と数が出ます。"," to spin it. Tapping or the space key also works. Move forward as many squares as the number. While moving, 1, 2, 3… appear above your character."," ដើម្បីបង្វិល។ ចុច ឬប៊ូតុង Space ក៏បាន។ ដើរតាមចំនួនលេខដែលចេញ។ ពេលដើរ លេខ 1, 2, 3… នឹងបង្ហាញលើតួអង្គ។"],["盤面はドラッグで回転、ピンチ・ホイールで拡大。「全体マップ」でプノンペン全体を見渡せます。マスをタップすると内容が出ます。","Drag to rotate the board, pinch or scroll to zoom. \"Full map\" shows all of Phnom Penh. Tap a square to see what it does.","អូសដើម្បីបង្វិលផែនទី ច្របាច់ ឬរំកិលដើម្បីពង្រីក។ «ផែនទីទាំងមូល» បង្ហាញភ្នំពេញទាំងមូល។ ចុចលើប្រអប់ដើម្បីមើលខ្លឹមសារ។"],["ショートは大事なマス（進路・就職・結婚・マイホーム・ミニゲーム・出産）を残してマスを約半分にしたコース","Short keeps the key squares (path, job, wedding, home, minigames, births) and halves the rest","ខ្លី រក្សាប្រអប់សំខាន់ៗ (ផ្លូវជីវិត ការងារ រៀបការ ផ្ទះ ហ្គេមតូច កូនកើត) ហើយកាត់ប្រអប់ផ្សេងពាក់កណ្តាល"],["加速するトゥクトゥクを、乗り場の白線ピッタリに止めよう。タップでブレーキ（すぐには止まらない！）。","Stop the speeding tuk-tuk right on the white line. Tap to brake (it won't stop instantly!).","បញ្ឈប់តុកតុកដែលកំពុងបង្កើនល្បឿនឲ្យចំបន្ទាត់ស។ ចុចដើម្បីហ្វ្រាំង (វាមិនឈប់ភ្លាមទេ!)។"],["「出演者の順」は出演者タブの ◀ ▶ で並べ替え。「ランダム」は放送開始時にくじ引きで決まる","\"Player order\" can be rearranged with ◀ ▶ on the Players tab. \"Random\" is drawn by lot at the start","«តាមលំដាប់អ្នកលេង» អាចរៀបដោយ ◀ ▶ នៅផ្ទាំងអ្នកលេង។ «ចៃដន្យ» ចាប់ឆ្នោតពេលចាប់ផ្តើម"],["【必ず止まる】ビジネス街で就職活動！大卒は職業カードを選ぶ。もう働いている人は転職のチャンス","[Must stop] Job hunting in the business district! Graduates pick a job card. Workers get a chance to switch jobs","[ត្រូវឈប់] ស្វែងរកការងារនៅតំបន់ពាណិជ្ជកម្ម! អ្នកបញ្ចប់ការសិក្សាជ្រើសកាតការងារ។ អ្នកធ្វើការហើយ មានឱកាសប្តូរការងារ"],["【必ず止まる】高校卒業！王立プノンペン大学・PUC・CJCC（日本語）に進学する？すぐ働く？","[Must stop] High school graduation! Go to RUPP, PUC or CJCC (Japanese)? Or start working?","[ត្រូវឈប់] បញ្ចប់វិទ្យាល័យ! ចូលរៀន RUPP, PUC ឬ CJCC (ភាសាជប៉ុន)? ឬធ្វើការភ្លាម?"],["とトゥクトゥク運転手・縫製工場・屋台などから選べ、早くからお金が入ります。進学先は3つ。"," and pick from tuk-tuk driver, garment factory, street food and more — money starts early. There are 3 universities."," ហើយជ្រើសពីអ្នកបើកតុកតុក រោងចក្រកាត់ដេរ លក់ម្ហូបតាមផ្លូវ ជាដើម — ទទួលលុយលឿន។ មានសាកលវិទ្យាល័យ ៣។"],["ルーレットを回してマスを進み、プノンペンで生まれてから老後までの人生を送るすごろくです。","Spin the roulette, move along the squares and live a whole life in Phnom Penh, from birth to old age.","បង្វិលរ៉ូឡែត ដើរលើប្រអប់ ហើយរស់នៅមួយជីវិតនៅភ្នំពេញ ចាប់ពីកំណើតដល់ចាស់។"],["指（マウス）でカゴを左右に動かしてフルーツをキャッチ。トゲトゲのドリアンは −2点！","Move the basket left and right with your finger (mouse) to catch fruit. Spiky durians are −2!","ប្រើម្រាមដៃ (កណ្តុរ) រំកិលកន្ត្រកឆ្វេងស្តាំ ដើម្បីចាប់ផ្លែឈើ។ ធុរេនបន្លា −2!"],["（Claudeの画面ではオンライン対戦は使えません。公開版のサイトで遊んでください）","(Online play does not work inside Claude. Please play on the public site.)","(លេងអនឡាញមិនដំណើរការក្នុង Claude ទេ។ សូមលេងនៅគេហទំព័រសាធារណៈ។)"],["旅行に行く（既婚は新婚旅行で","Take a trip (married: honeymoon ","ទៅដើរលេង (រៀបការហើយ៖ ក្រេបទឹកឃ្មុំ"],["／独身はシェムリアップ一人旅で"," / single: solo trip to Siem Reap "," / នៅលីវ៖ ដើរលេងម្នាក់ឯងទៅសៀមរាប"],["5秒間、画面をひたすら連打してボートをこごう。連打の回数がそのまま点数。","Tap the screen as fast as you can for 5 seconds to row the boat. Your tap count is your score.","ចុចអេក្រង់ឲ្យលឿនបំផុតរយៈពេល ៥ វិនាទី ដើម្បីចែវទូក។ ចំនួនចុចគឺជាពិន្ទុ។"],["お寺で穏やかな老後。ゴール（早い順にボーナス","A peaceful old age at the pagoda. Goal! (bonus by finish order: ","ជីវិតចាស់ស្ងប់ស្ងាត់នៅវត្ត។ គោលដៅ! (ប្រាក់រង្វាន់តាមលំដាប់មកដល់៖"],["日本橋（チュロイチャンバー橋）で大渋滞、遅刻して減給（","Huge jam on the Japanese Bridge (Chroy Changvar Bridge) — late, pay cut (","ស្ទះចរាចរណ៍ធំលើស្ពានជប៉ុន (ស្ពានជ្រោយចង្វារ) — យឺត ត្រូវកាត់ប្រាក់ខែ ("],["3Dライブラリを読み込めませんでした。再読み込みしてください。","Could not load the 3D library. Please reload.","មិនអាចផ្ទុកបណ្ណាល័យ 3D បានទេ។ សូមផ្ទុកឡើងវិញ។"],["ルーレットをスワイプして回そう（タップ・スペースキーでもOK）","Swipe the roulette to spin (tap or space also works)","អូសរ៉ូឡែតដើម្បីបង្វិល (ចុច ឬ Space ក៏បាន)"],["オンライン対戦中は速度を変えられません（全員共通の速度です）","Speed can't be changed in an online match (everyone shares the same speed)","មិនអាចប្តូរល្បឿនពេលលេងអនឡាញទេ (ល្បឿនដូចគ្នាសម្រាប់អ្នកទាំងអស់)"],["対戦相手を待っています…（1人でもCPU相手に始められます）","Waiting for opponents… (you can also start alone against CPUs)","កំពុងរង់ចាំគូប្រកួត… (អាចចាប់ផ្តើមម្នាក់ឯងជាមួយ CPU)"],["水祭り（ボンオムトゥック）のボートレース！全員参加ミニゲーム","Water Festival (Bon Om Touk) boat race! Everyone plays","ប្រណាំងទូកបុណ្យអុំទូក! អ្នកទាំងអស់លេង"],["高級オープンカーを買う？（","Buy a luxury convertible? (","ទិញឡានបើកដំបូលប្រណីត? ("],["。プノンペンでは成功の証）",". A sign of success in Phnom Penh)","។ សញ្ញានៃភាពជោគជ័យនៅភ្នំពេញ)"],["3D表示を開始できませんでした（WebGL非対応の可能性）","Could not start 3D (WebGL may not be supported)","មិនអាចចាប់ផ្តើម 3D បានទេ (ប្រហែលមិនគាំទ្រ WebGL)"],["が戻ってこないので、ここからはCPUが代わりにプレイします"," hasn't come back, so a CPU will play for them from here"," មិនត្រឡប់មកវិញ ដូច្នេះ CPU នឹងលេងជំនួស"],["プノンペンで生まれ、プノンペンで老いる。4人の人生を生中継","Born in Phnom Penh, growing old in Phnom Penh. Four lives, broadcast live","កើតនៅភ្នំពេញ ចាស់នៅភ្នំពេញ។ ជីវិតមនុស្ស ៤ នាក់ ផ្សាយផ្ទាល់"],["トゥクトゥク会社に出資（ルーレット×","Invest in a tuk-tuk company (roulette ×","វិនិយោគក្រុមហ៊ុនតុកតុក (រ៉ូឡែត ×"],["。トゥクトゥク運転手など、その場で職業カードを選ぶ",". Pick a job card right away, such as tuk-tuk driver","។ ជ្រើសកាតការងារភ្លាម ដូចជាអ្នកបើកតុកតុក"],["学費は安い。日系企業・日本語を使う職業カードが引ける","Cheap tuition. Draws Japanese-company and Japanese-language job cards","ថ្លៃសិក្សាថោក។ បានកាតការងារក្រុមហ៊ុនជប៉ុន និងភាសាជប៉ុន"],["自分の番になったら、右（スマホでは下）のルーレットを","On your turn, use your finger to swipe the roulette on the right (bottom on phones)","ពេលដល់វេនអ្នក អូសរ៉ូឡែតនៅខាងស្តាំ (ខាងក្រោមលើទូរស័ព្ទ)"],["オリンピックスタジアムで運動会！全員参加ミニゲーム","Sports day at Olympic Stadium! Everyone plays","ទិវាកីឡានៅពហុកីឡដ្ឋានអូឡាំពិក! អ្នកទាំងអស់លេង"],["コピーできませんでした。コードを直接伝えてください","Couldn't copy. Please share the code directly","ចម្លងមិនបាន។ សូមប្រាប់លេខកូដផ្ទាល់"],["給料・イベント・家・借金の金額がまとめて×倍になる","Multiplies salaries, events, houses and debt all at once","គុណប្រាក់ខែ ព្រឹត្តិការណ៍ ផ្ទះ និងបំណុលទាំងអស់"],["お寺にお布施をして心が満たされる（","Donate at the pagoda and feel at peace (","ធ្វើបុណ្យនៅវត្ត ចិត្តស្ងប់ ("],["だが幸運",", but good luck "," ប៉ុន្តែសំណាងល្អ"],["だれかとすぐ対戦（最大4人・足りない分はCPU）","Play someone right now (up to 4, CPUs fill the gaps)","លេងជាមួយអ្នកណាម្នាក់ភ្លាម (រហូតដល់ ៤ នាក់ CPU បំពេញ)"],["中古のバイクを買う？（","Buy a used motorbike? (","ទិញម៉ូតូជជុះ? ("],["で移動がバイクに）"," to ride a motorbike)"," ដើម្បីជិះម៉ូតូ)"],["後輩にクイティウ（米麺）をおごりまくる（","Keep treating juniors to kuyteav (rice noodles) (","ចិញ្ចឹមគុយទាវប្អូនៗរហូត ("],["【必ず止まる】コッ・ピッで家を探す。家を買う？","[Must stop] House hunting on Koh Pich. Buy a home?","[ត្រូវឈប់] រកផ្ទះនៅកោះពេជ្រ។ ទិញផ្ទះទេ?"],["もっと勢いよくスワイプ！（タップでも回せます）","Swipe harder! (you can also tap)","អូសឲ្យខ្លាំងជាងនេះ! (ចុចក៏បាន)"],["シハヌーク通りの大渋滞で商談に遅刻（","Stuck in a jam on Sihanouk Blvd, late for a meeting (","ស្ទះលើមហាវិថីព្រះសីហនុ យឺតប្រជុំ ("],["学費は高いが、大卒の職業カードを4枚から選べる","Expensive, but choose from 4 graduate job cards","ថ្លៃ ប៉ុន្តែជ្រើសបានពីកាតការងារ ៤"],["リバーサイドのバーで常連になり人脈が広がる（","Become a regular at a Riverside bar and grow your network (","ក្លាយជាភ្ញៀវប្រចាំនៅបារមាត់ទន្លេ ពង្រីកទំនាក់ទំនង ("],["早くゴールした順に ","Bonus by finish order: ","ប្រាក់រង្វាន់តាមលំដាប់មកដល់៖"],["給料をもらう（就職前はおこづかい・バイト代）","Get paid (pocket money / part-time pay before your first job)","ទទួលប្រាក់ខែ (លុយហោប៉ៅ / ការងារក្រៅម៉ោង មុនមានការងារ)"],["見た目は「出演者」タブの1人目が使われます。","Your look comes from player 1 on the Players tab.","រូបរាងយកពីអ្នកលេងទី ១ នៅផ្ទាំងអ្នកលេង។"],["【必ず止まる】岬のホテルで結婚式をあげる？","[Must stop] Hold your wedding at the hotel on the cape?","[ត្រូវឈប់] រៀបការនៅសណ្ឋាគារចុងជ្រោយ?"],["アンコールビールで朝まで飲み会（","Drinking Angkor beer till dawn (","ផឹកស្រាបៀរអង្គររហូតភ្លឺ ("],["ゴールした時にいちばんお金持ちの人が勝ち","The richest player at the goal wins","អ្នកមានបំផុតពេលដល់គោលដៅ ឈ្នះ"],["スコールでずぶ濡れ、スマホ水没（","Soaked in a monsoon downpour, phone drowned (","ជោកភ្លៀងធ្លាក់ខ្លាំង ទូរស័ព្ទលិចទឹក ("],["セントラルマーケットで掘り出し物を転売（","Flip a bargain from Central Market (","លក់បន្តរបស់ថោកពីផ្សារធំថ្មី ("],["トゥールコークの家で誕生！人生のはじまり","Born at home in Toul Kork! Life begins","កើតនៅផ្ទះក្នុងទួលគោក! ជីវិតចាប់ផ្តើម"],["ワット・プノンの丘でお参り。運気アップ（","Pray on Wat Phnom hill. Luck up (","បន់ស្រន់នៅវត្តភ្នំ។ សំណាងកើន ("],["双子が生まれる（全員から","Twins are born (everyone gives ","កូនភ្លោះកើត (អ្នកទាំងអស់ឲ្យ"],["のお祝い）"," as a gift)"," ជាអំណោយ)"],["子どもがゲームセンターにハマる（","Your kid gets hooked on the arcade (","កូនញៀនហាងហ្គេម ("],["子どもが生まれる（全員から","A child is born (everyone gives ","កូនកើត (អ្នកទាំងអស់ឲ្យ"],["独立記念塔の前でプロポーズを手伝い謝礼（","Help with a proposal at Independence Monument, get a reward (","ជួយការស្នើរៀបការនៅវិមានឯករាជ្យ ទទួលរង្វាន់ ("],["雨季の洪水で家が浸水（家持ちは","Rainy-season flood swamps the house (homeowners ","ទឹកជំនន់រដូវវស្សាលិចផ្ទះ (អ្នកមានផ្ទះ"],["＝ 所持金 ＋ 家の売値 ＋ 子ども1人"," = cash + house sale price + per child "," = លុយ + តម្លៃលក់ផ្ទះ + កូនម្នាក់"],["あなたの名前（対戦相手に表示されます）","Your name (shown to opponents)","ឈ្មោះអ្នក (បង្ហាញដល់គូប្រកួត)"],["クメール正月の水かけで友だちが増える（","Make friends at the Khmer New Year water fight (","រាប់អានមិត្តថ្មីពេលបាចទឹកចូលឆ្នាំខ្មែរ ("],["ナイトマーケットで買いすぎ（","Overspend at the Night Market (","ចាយលើសនៅផ្សាររាត្រី ("],["出た数が残っていても、ここで止まります","you stop here even if you have moves left","ឈប់នៅទីនេះ ទោះនៅសល់ជំហានក៏ដោយ"],["夜遊びしすぎてトゥクトゥク代（","Too many nights out — tuk-tuk fares (","ដើរលេងយប់ច្រើនពេក — ថ្លៃតុកតុក ("],["子どもが大学を卒業、仕送り（1人につき","Kids graduate and send money home (per child ","កូនបញ្ចប់សាកលវិទ្យាល័យ ផ្ញើលុយមក (ក្នុងម្នាក់"],["怪しい健康食品を買わされる（","Talked into buying dodgy health food (","ត្រូវគេបញ្ចុះឲ្យទិញអាហារសុខភាពគួរឲ្យសង្ស័យ ("],["橋から見る夕日に感動。人生観が変わる（","Moved by the sunset from the bridge. A new outlook on life (","រំភើបនឹងថ្ងៃលិចពីលើស្ពាន។ ទស្សនៈជីវិតផ្លាស់ប្តូរ ("],["独立して自分の店を開く？（転職カード）","Go independent and open your own shop? (job-change card)","ឯករាជ្យ បើកហាងខ្លួនឯង? (កាតប្តូរការងារ)"],["編集する出演者（左から順番に回します）","Player to edit (turns go left to right)","អ្នកលេងដែលត្រូវកែ (វេនពីឆ្វេងទៅស្តាំ)"],["詐欺メッセージに引っかかる（","Fall for a scam message (","ចាញ់បោកសារបោកប្រាស់ ("],["転職チャンス：新しい職業カードを選べる","Job-change chance: pick a new job card","ឱកាសប្តូរការងារ៖ ជ្រើសកាតការងារថ្មី"],["SNSで炎上して謝罪動画（","Go viral for the wrong reasons, post an apology video (","ល្បីក្នុងន័យអាក្រក់លើបណ្តាញសង្គម ថតវីដេអូសុំទោស ("],["キャラ図鑑（タップで丸ごと着せ替え）","Character presets (tap to change the whole look)","តួអង្គស្រាប់ (ចុចដើម្បីប្តូររូបរាងទាំងមូល)"],["コッ・ピッの結婚式場で司会のバイト（","Part-time MC at a Koh Pich wedding hall (","ធ្វើពិធីករក្រៅម៉ោងនៅសាលមង្គលការកោះពេជ្រ ("],["ロシアンマーケットの屋台を孫に継ぐ（","Hand your Russian Market stall to your grandkid (","ប្រគល់តូបផ្សារទួលទំពូងឲ្យចៅ ("],["丘の階段で転んでスマホ紛失（","Trip on the hill stairs and lose your phone (","ដួលលើជណ្តើរភ្នំ បាត់ទូរស័ព្ទ ("],["人生報道スペシャル　まもなく放送開始","Life News Special — on air soon","ព័ត៌មានពិសេសជីវិត — ចាក់ផ្សាយឆាប់ៗ"],["元気にすくすく育つ。親戚からお祝い（","Growing up healthy. Gifts from relatives (","ធំធាត់មានសុខភាពល្អ។ អំណោយពីសាច់ញាតិ ("],["全員参加のミニゲーム！上位はボーナス","Everyone plays a minigame! Top places win a bonus","អ្នកទាំងអស់លេងហ្គេមតូច! លេខខ្ពស់បានប្រាក់រង្វាន់"],["国立。大卒の職業カード3枚から選べる","Public. Choose from 3 graduate job cards","រដ្ឋ។ ជ្រើសពីកាតការងារ ៣"],["授業中にスマホを没収される（","Phone confiscated in class (","ទូរស័ព្ទត្រូវរឹបអូសក្នុងថ្នាក់ ("],["日本食レストランにハマる（","Hooked on Japanese restaurants (","ញៀនភោជនីយដ្ឋានជប៉ុន ("],["通信が切れました。自動で復帰します…","Connection lost. Reconnecting…","ដាច់ការតភ្ជាប់។ កំពុងភ្ជាប់ឡើងវិញ…"],["TikTokの踊ってみたが小バズ（","Your TikTok dance gets a little viral (","វីដេអូរាំ TikTok ល្បីបន្តិច ("],["いまの放送（ゲーム）は終了します。","The current broadcast (game) will end.","ការផ្សាយ (ហ្គេម) បច្ចុប្បន្ននឹងបញ្ចប់។"],["がルーレットを回すのを待っています"," — waiting for them to spin"," — កំពុងរង់ចាំបង្វិល"],["ご祝儀が予想以上に集まる（既婚なら","Wedding gifts beyond expectations (if married ","ចំណងដៃលើសការរំពឹង (បើរៀបការ"],["コッ・ピッの夜景デートで夫婦円満（","Night-view date on Koh Pich, happy marriage (","ណាត់ជួបមើលទេសភាពពេលយប់នៅកោះពេជ្រ ប្តីប្រពន្ធសុខដុម ("],["スマホの画面がバキバキに（","Phone screen shattered (","អេក្រង់ទូរស័ព្ទបែក ("],["ホストが開始するのを待っています…","Waiting for the host to start…","កំពុងរង់ចាំម្ចាស់បន្ទប់ចាប់ផ្តើម…"],["ずつ借金します。借金はゴール時に"," is borrowed each time. At the goal, debt is repaid ×"," ត្រូវខ្ចីម្តងៗ។ ពេលដល់គោលដៅ សងបំណុល ×"],["全員ゴール　開票結果をお伝えします","Everyone has finished — here are the results","អ្នកទាំងអស់ដល់គោលដៅ — នេះជាលទ្ធផល"],["名前（タップして入力・8文字まで）","Name (tap to type, up to 8 characters)","ឈ្មោះ (ចុចដើម្បីវាយ រហូតដល់ ៨ តួ)"],["子どもの学費（1人につき","School fees (per child ","ថ្លៃសិក្សាកូន (ក្នុងម្នាក់"],["給料がもらえる（学生はおこづかい）","you get paid (students get pocket money)","ទទួលប្រាក់ខែ (សិស្សបានលុយហោប៉ៅ)"],["蚊にさされまくって病院へ（","Eaten alive by mosquitoes, off to hospital (","មូសខាំច្រើន ទៅមន្ទីរពេទ្យ ("],["見た目が変わるだけ。でも気分は最高","Only the look changes. But it feels great","ប្តូរតែរូបរាង។ ប៉ុន្តែអារម្មណ៍ល្អណាស់"],["コードを友だちに送って一緒に遊ぶ","Send the code to friends and play together","ផ្ញើលេខកូដទៅមិត្ត ហើយលេងជាមួយគ្នា"],["ゴール時に借金を何倍にして返すか","How much debt is multiplied when repaid at the goal","បំណុលត្រូវគុណប៉ុន្មានពេលសងនៅគោលដៅ"],["ヘルメットを忘れて罰金（","Fined for forgetting your helmet (","ត្រូវពិន័យព្រោះភ្លេចមួកសុវត្ថិភាព ("],["ホームに戻る（もう一度放送する）","Back to home (broadcast again)","ត្រឡប់ទៅទំព័រដើម (ផ្សាយម្តងទៀត)"],[" ＋ 高級車の売値 − 借金×"," + luxury car value − debt ×"," + តម្លៃឡានប្រណីត − បំណុល ×"],["・大卒カード4枚から選べる）、",", choose from 4 graduate cards), ",", ជ្រើសពីកាតបញ្ចប់ការសិក្សា ៤),"],["今すぐ開始（足りない分はCPU）","Start now (CPUs fill empty seats)","ចាប់ផ្តើមឥឡូវ (CPU បំពេញកន្លែងទំនេរ)"],["国立博物館のボランティアで表彰（","Honored for volunteering at the National Museum (","ទទួលកិត្តិយសការងារស្ម័គ្រចិត្តនៅសារមន្ទីរជាតិ ("],["子どもが生まれ、全員からお祝い金","a child is born and everyone gives a gift","កូនកើត ហើយអ្នកទាំងអស់ឲ្យអំណោយ"],["屋台のかき氷を食べすぎ（","Too much shaved ice from a street stall (","ញ៉ាំទឹកកកឈូសច្រើនពេក ("],["川沿いの朝市で魚を仕入れて転売（","Buy fish at the riverside morning market and resell (","ទិញត្រីនៅផ្សារព្រឹកមាត់ទន្លេ ហើយលក់បន្ត ("],["帰りの橋でバイクが故障（","Motorbike breaks down on the bridge home (","ម៉ូតូខូចលើស្ពានពេលត្រឡប់ ("],["推しのライブに全力課金（","Spend everything on your idol's concert (","ចាយអស់លើការប្រគុំតន្ត្រីតារាដែលចូលចិត្ត ("],["秒後に開始（足りない分はCPU）","s until start (CPUs fill empty seats)","វិនាទីទៀតចាប់ផ្តើម (CPU បំពេញ)"],["税務調査が入る（所持金の10%）","Tax audit (10% of your cash)","សវនកម្មពន្ធ (១០% នៃលុយ)"],["📡 通信が切れました。復帰します","📡 Connection lost. Reconnecting","📡 ដាច់ការតភ្ជាប់។ កំពុងភ្ជាប់ឡើងវិញ"],["ふつう（130マス・約20分）","Normal (130 squares, ~20 min)","ធម្មតា (១៣០ ប្រអប់ ~២០ នាទី)"],["クメール正月（4月）のお年玉（","Khmer New Year (April) gift money (","លុយចូលឆ្នាំខ្មែរ (ខែមេសា) ("],["サーバーにつながりませんでした","Could not reach the server","មិនអាចភ្ជាប់ម៉ាស៊ីនមេ"],["ショート（64マス・約10分）","Short (64 squares, ~10 min)","ខ្លី (៦៤ ប្រអប់ ~១០ នាទី)"],["タピオカ屋でバイトリーダーに（","Become shift leader at a bubble-tea shop (","ក្លាយជាប្រធានវេននៅហាងតែគុជ ("],["トゥールコークのショップハウス","Toul Kork shophouse","ផ្ទះល្វែងទួលគោក"],["ホテルのビュッフェで福引当選（","Win the lucky draw at a hotel buffet (","ឈ្នះឆ្នោតនៅប៊ូហ្វេសណ្ឋាគារ ("],["公園のバドミントン大会で優勝（","Win the park badminton tournament (","ឈ្នះការប្រកួតវាយសីនៅសួន ("],["副業のネットショップが当たる（","Your online side shop takes off (","ហាងអនឡាញក្រៅម៉ោងលក់ដាច់ ("],["勝負マス：ルーレットで一発勝負","Gamble square: one spin decides","ប្រអប់ភ្នាល់៖ បង្វិលម្តងសម្រេច"],["宝くじ抽選（ルーレット×","Lottery draw (roulette ×","ចាប់ឆ្នោត (រ៉ូឡែត ×"],["小学校に入学。成績優秀で表彰（","Start primary school. Top-student award (","ចូលរៀនបឋមសិក្សា។ រង្វាន់សិស្សពូកែ ("],["市場で財布をスられる（","Pickpocketed at the market (","ត្រូវលួចកាបូបនៅផ្សារ ("],["毎朝のエアロビで健康そのもの（","Perfect health from morning aerobics (","សុខភាពល្អឥតខ្ចោះពីការរាំហាត់ប្រាណពេលព្រឹក ("],["独学でアプリを作ってお小遣い（","Teach yourself to make an app, earn pocket money (","រៀនបង្កើតកម្មវិធីដោយខ្លួនឯង រកលុយហោប៉ៅ ("],["王宮前広場で家族写真がバズる（","Family photo at the Royal Palace square goes viral (","រូបថតគ្រួសារនៅទីលានព្រះបរមរាជវាំងល្បី ("],["王立プノンペン大学（RUPP）","Royal University of Phnom Penh (RUPP)","សាកលវិទ្យាល័យភូមិន្ទភ្នំពេញ (RUPP)"],["誕生日！全員から","Birthday! Get ","ថ្ងៃកំណើត! ទទួល"],["ずつもらう"," from everyone"," ពីអ្នកទាំងអស់"],["進路・就職・結婚・マイホーム。","Path, job, wedding and home. ","ផ្លូវជីវិត ការងារ រៀបការ និងផ្ទះ។"],["PUC（パニャサストラ大学）","PUC (Pannasastra University)","PUC (សាកលវិទ្យាល័យបញ្ញាសាស្ត្រ)"],["まだ買わない（賃貸で暮らす）","Not yet (keep renting)","មិនទាន់ (ជួលផ្ទះបន្ត)"],["コッ・ピッ（ダイヤモンド島）","Koh Pich (Diamond Island)","កោះពេជ្រ"],["スワイプ or タップで回す","Swipe or tap to spin","អូស ឬចុចដើម្បីបង្វិល"],["チャクトムック（川の合流点）","Chaktomuk (river confluence)","ចតុមុខ (ចំណុចប្រសព្វទន្លេ)"],["チュロイチャンバーの一戸建て","Chroy Changvar house","ផ្ទះនៅជ្រោយចង្វារ"],["パーティーで大物と知り合う（","Meet a big shot at a party (","ស្គាល់អ្នកធំនៅពិធីជប់លៀង ("],["モトドップ（バイクタクシー）","Motodop (motorbike taxi)","ម៉ូតូឌុប"],["人生TV　人生報道スペシャル","Life TV — Life News Special","ទូរទស្សន៍ជីវិត — ព័ត៌មានពិសេស"],["仮想通貨で溶かす（","Lose it all on crypto (","ខាតអស់លើគ្រីបតូ ("],["家なし。洪水の被害も受けない","No home. Floods can't hurt you","គ្មានផ្ទះ។ ទឹកជំនន់មិនប៉ះពាល់"],["水祭りの花火を特等席で見る（","Best seats for the Water Festival fireworks (","កៅអីល្អបំផុតមើលកាំជ្រួចបុណ្យអុំទូក ("],["王立プノンペン大学・CJCC","RUPP & CJCC","RUPP និង CJCC"],["駐車場でこすった（","Scraped the car in a parking lot (","កោសឡាននៅចំណត ("],["（同票ならホストの票を優先）","(ties go to the host's vote)","(បើស្មើ យកសំឡេងម្ចាស់បន្ទប់)"],["PUC（私立・英語で授業）","PUC (private, taught in English)","PUC (ឯកជន បង្រៀនជាភាសាអង់គ្លេស)"],["がルーレットを回しています"," is spinning the roulette"," កំពុងបង្វិលរ៉ូឡែត"],["は時間切れ。自動で進めます"," ran out of time. Moving automatically"," អស់ពេល។ ដើរដោយស្វ័យប្រវត្តិ"],["テレビのクイズ番組で優勝（","Win a TV quiz show (","ឈ្នះកម្មវិធីសំណួរទូរទស្សន៍ ("],["デング熱で入院（","Hospitalized with dengue (","សម្រាកពេទ្យដោយគ្រុនឈាម ("],["トゥクトゥク ピタッと停車","Tuk-tuk Perfect Stop","តុកតុកឈប់ចំគោលដៅ"],["ルーレットで大勝ち／大負け","big win or big loss on the roulette","ឈ្នះធំ ឬចាញ់ធំលើរ៉ូឡែត"],["人数（足りない分はCPU）","Players (CPUs fill the rest)","ចំនួនអ្នកលេង (CPU បំពេញ)"],["人生最初の大きな分かれ道。","Life's first big crossroads.","ផ្លូវបំបែកធំដំបូងនៃជីវិត។"],["同窓会で昔の友だちと再会（","Reunite with old friends at a class reunion (","ជួបមិត្តចាស់ពេលជួបជុំសិស្សចាស់ ("],["失恋してやけ食い（","Heartbroken, stress-eating (","ខូចចិត្ត ញ៉ាំច្រើនពេក ("],["子どもがいないので何もなし","No kids, so nothing happens","គ្មានកូន ដូច្នេះគ្មានអ្វីកើតឡើង"],["子どもがいないので出費なし","No kids, so no expense","គ្មានកូន ដូច្នេះគ្មានការចំណាយ"],["対戦相手をさがしています…","Looking for opponents…","កំពុងរកគូប្រកួត…"],["放送開始までお待ちください","Please wait for the broadcast to begin","សូមរង់ចាំការចាក់ផ្សាយ"],["放送開始（ゲームスタート）","Go on air (start game)","ចាប់ផ្តើមផ្សាយ (ចាប់ផ្តើមហ្គេម)"],["日系IT企業のブリッジSE","Bridge SE at a Japanese IT firm","វិស្វករស្ពាន នៅក្រុមហ៊ុន IT ជប៉ុន"],["総入れ歯にする（","Get full dentures (","ដាក់ធ្មេញសិប្បនិម្មិតពេញមាត់ ("],["還暦祝いで散財（","Splurge on your 60th birthday (","ចាយច្រើនលើខួបកំណើតទី ៦០ ("],["風邪で学校を休む（","Miss school with a cold (","ឈប់រៀនព្រោះផ្តាសាយ ("],["3Dマップを読み込み中…","Loading 3D map…","កំពុងផ្ទុកផែនទី 3D…"],["5. お金が足りないとき","5. When you run out of money","5. ពេលអស់លុយ"],["6. 勝ち負けの決まり方","6. How the winner is decided","6. របៀបកំណត់អ្នកឈ្នះ"],["BKK1のコンドミニアム","BKK1 condominium","ខុនដូ BKK1"],["CJCC（日本語コース）","CJCC (Japanese course)","CJCC (វគ្គភាសាជប៉ុន)"],["が挑戦中…（オンライン）"," is playing… (online)"," កំពុងលេង… (អនឡាញ)"],["この人をランダムで決める","Randomize this player","ជ្រើសអ្នកលេងនេះដោយចៃដន្យ"],["の今月の稼ぎ：ルーレット","'s earnings this month: roulette"," ចំណូលខែនេះ៖ រ៉ូឡែត"],["ゴール時に","At the goal, sells for ","ពេលដល់គោលដៅ លក់បាន"],["で売れる","",""],["ルームから切断されました","Disconnected from the room","ដាច់ពីបន្ទប់"],["ルームコードは5文字です","Room codes are 5 characters","លេខកូដបន្ទប់មាន ៥ តួ"],["世界一周旅行（","Round-the-world trip (","ដំណើរជុំវិញពិភពលោក ("],["先に名前を入れてください","Please enter your name first","សូមបញ្ចូលឈ្មោះជាមុនសិន"],["家がないのでノーダメージ","No house, so no damage","គ្មានផ្ទះ ដូច្នេះគ្មានការខូចខាត"],["職業カードを1枚選ぼう。","Pick one job card.","ជ្រើសកាតការងារមួយ។"],["自転車がパンク（","Flat tire on your bicycle (","កង់បែកកង់ ("],["転職・バイク・高級車など","job changes, motorbikes, luxury cars, etc.","ប្តូរការងារ ម៉ូតូ ឡានប្រណីត ជាដើម"],["1. ルーレットを回す","1. Spin the roulette","1. បង្វិលរ៉ូឡែត"],["お寺で読み書きを習う（","Learn to read and write at the pagoda (","រៀនអាន និងសរសេរនៅវត្ត ("],["オリンピックスタジアム","Olympic Stadium","ពហុកីឡដ្ឋានអូឡាំពិក"],["ゲーム速度（全員共通）","Game speed (same for everyone)","ល្បឿនហ្គេម (ដូចគ្នាទាំងអស់)"],["コッ・ピッの高級ヴィラ","Koh Pich luxury villa","វីឡាប្រណីតកោះពេជ្រ"],["コピーできませんでした","Couldn't copy","ចម្លងមិនបាន"],["チュロイチャンバー通り","Chroy Changvar Rd","ផ្លូវជ្រោយចង្វារ"],["ビジネス街の超高層ビル","Business-district skyscraper","អគារខ្ពស់តំបន់ពាណិជ្ជកម្ម"],["・大卒カード3枚）、",", 3 graduate cards), ",", កាតបញ្ចប់ការសិក្សា ៣),"],["市場でフルーツキャッチ","Market Fruit Catch","ចាប់ផ្លែឈើនៅផ្សារ"],["当選確実　勝ち組の人生","Winner — a life well won","អ្នកឈ្នះ — ជីវិតជោគជ័យ"],["日本人向けツアーガイド","Tour guide for Japanese visitors","មគ្គុទ្ទេសក៍ទេសចរណ៍សម្រាប់ជនជាតិជប៉ុន"],["日系工場のマネージャー","Manager at a Japanese factory","អ្នកគ្រប់គ្រងរោងចក្រជប៉ុន"],["水祭りボートレース連打","Water Festival Boat Race","ប្រណាំងទូកបុណ្យអុំទូក"],["自由気まま。浮いたお金","Free and easy. Money saved ","សេរីភាព។ លុយសន្សំបាន"],["英語がペラペラになる（","Become fluent in English (","និយាយអង់គ្លេសស្ទាត់ ("],["親の介護費（","Care costs for your parents (","ថ្លៃមើលថែឪពុកម្តាយ ("],["遠い親戚の遺産が入る（","Inherit from a distant relative (","ទទួលមរតកពីសាច់ញាតិឆ្ងាយ ("],["開票結果　人生の勝者は","Results — the winner of life is","លទ្ធផល — អ្នកឈ្នះជីវិតគឺ"],["📡 ゲーム速度は全員「","📡 Game speed set to \"","📡 ល្បឿនហ្គេមកំណត់ជា «"],["。早くゴールした順に",". Bonus by finish order: ","។ ប្រាក់រង្វាន់តាមលំដាប់៖"],["セントラルマーケット","Central Market","ផ្សារធំថ្មី"],["ノンバンチョック屋台","Num banh chok stall","តូបនំបញ្ចុក"],["ホームに戻りますか？","Return to home?","ត្រឡប់ទៅទំព័រដើម?"],["倍返し）になります。",") at the goal.",") ពេលដល់គោលដៅ។"],["全員参加のミニゲーム","Everyone-plays minigame","ហ្គេមតូចសម្រាប់អ្នកទាំងអស់"],["学校の運動会で優勝（","Win the school sports day (","ឈ្នះទិវាកីឡាសាលា ("],["接続できませんでした","Could not connect","មិនអាចភ្ជាប់បាន"],["日本食レストラン店長","Japanese restaurant manager","អ្នកគ្រប់គ្រងភោជនីយដ្ឋានជប៉ុន"],["最初に持っているお金","Money you start with","លុយដែលមានពេលចាប់ផ្តើម"],["犬を飼う（","Get a dog (","ចិញ្ចឹមឆ្កែ ("],["給付型奨学金が通る（","Win a scholarship grant (","ទទួលអាហារូបករណ៍ ("],["自伝がベストセラー（","Your memoir becomes a bestseller (","ជីវប្រវត្តិរបស់អ្នកលក់ដាច់ ("],["虫歯の治療（","Cavity treatment (","ព្យាបាលធ្មេញពុក ("],["高校卒業！進路を選べ","High school graduation! Choose your path","បញ្ចប់វិទ្យាល័យ! ជ្រើសផ្លូវជីវិត"],["」を選んでいます…","\" — choosing…","» — កំពុងជ្រើស…"],["いまの仕事を続ける","Keep the current job","បន្តការងារបច្ចុប្បន្ន"],["この人数で放送開始","Start with this many players","ចាប់ផ្តើមជាមួយចំនួននេះ"],["は今の仕事を続ける"," keeps the current job"," បន្តការងារបច្ចុប្បន្ន"],["ショッピングモール","Shopping mall","ផ្សារទំនើប"],["トゥクトゥク運転手","Tuk-tuk driver","អ្នកបើកតុកតុក"],["ホストが決めます：","The host decides: ","ម្ចាស់បន្ទប់សម្រេច៖"],["マイホームを買う？","Buy a home?","ទិញផ្ទះទេ?"],["ルームから出ました","You left the room","អ្នកបានចាកចេញពីបន្ទប់"],["ルームコードで参加","Join with a room code","ចូលដោយលេខកូដបន្ទប់"],["ロシアンマーケット","Russian Market","ផ្សារទួលទំពូង"],[" → ゴール時に"," → at the goal sells for "," → ពេលដល់គោលដៅ លក់បាន"],["、全員からご祝儀",", wedding gifts from everyone: ",", ចំណងដៃពីអ្នកទាំងអស់៖"],["ずつもらった →"," from each → "," ពីម្នាក់ៗ →"],["（毎回変動・平均"," (varies each time, avg "," (ប្រែប្រួលរាល់ដង មធ្យម"],["不動産デベロッパー","Real-estate developer","អ្នកអភិវឌ្ឍអចលនទ្រព្យ"],["人生の大イベント。","One of life's big events.","ព្រឹត្តិការណ៍ធំនៃជីវិត។"],["人生報道スペシャル","Life News Special","ព័ត៌មានពិសេសជីវិត"],["昇進！以後の給料が","Promoted! Salary from now on ","ឡើងតំណែង! ប្រាក់ខែចាប់ពីនេះ"],["準備OK！スタート","Ready! Start","រួចរាល់! ចាប់ផ្តើម"],["独身なので何もなし","Single, so nothing happens","នៅលីវ ដូច្នេះគ្មានអ្វី"],["王立プノンペン大学","Royal University of Phnom Penh","សាកលវិទ្យាល័យភូមិន្ទភ្នំពេញ"],["社内コンペで優勝（","Win the company contest (","ឈ្នះការប្រកួតក្នុងក្រុមហ៊ុន ("],["縫製工場のワーカー","Garment factory worker","កម្មកររោងចក្រកាត់ដេរ"],["足りない分は借金（","Shortfalls become debt (","ខ្វះប៉ុន្មាន ក្លាយជាបំណុល ("],["（就職は先のマス）"," (job comes on a later square)"," (ការងារនៅប្រអប់ក្រោយ)"],["📡 対戦に復帰中…","📡 Rejoining the match…","📡 កំពុងចូលការប្រកួតវិញ…"],["2. マスの種類","2. Square types","2. ប្រភេទប្រអប់"],["3. 人生の流れ","3. The flow of life","3. ដំណើរជីវិត"],["CPUが挑戦中…","CPU is playing…","CPU កំពុងលេង…"],["ゴール順ボーナス","Finish-order bonus","ប្រាក់រង្វាន់តាមលំដាប់"],["タップでブレーキ","Tap to brake","ចុចដើម្បីហ្វ្រាំង"],["ナイトマーケット","Night Market","ផ្សាររាត្រី"],["ホテルのスタッフ","Hotel staff","បុគ្គលិកសណ្ឋាគារ"],["マオツェトン通り","Mao Tse Tung Blvd","មហាវិថីម៉ៅសេទុង"],["ミニゲーム発動！","minigame time!","ហ្គេមតូចចាប់ផ្តើម!"],["ルームを作成中…","Creating room…","កំពុងបង្កើតបន្ទប់…"],["ルールを元に戻す","Reset rules","កំណត់ច្បាប់ឡើងវិញ"],["ルーレットを回す","Spin the roulette","បង្វិលរ៉ូឡែត"],["＋ルーレット×"," + roulette ×"," + រ៉ូឡែត ×"],["就職！職業を選べ","Get a job! Choose your career","រកការងារ! ជ្រើសអាជីព"],["市場のおばちゃん","Market auntie","មីងនៅផ្សារ"],["持ち株が爆上げ（","Your stocks skyrocket (","ភាគហ៊ុនឡើងខ្លាំង ("],["順番を後ろへ ▶","Move later ▶","ផ្លាស់ទៅក្រោយ ▶"],["高級オープンカー","Luxury convertible","ឡានបើកដំបូលប្រណីត"],["🎮 ミニゲーム「","🎮 Minigame \"","🎮 ហ្គេមតូច «"],["CPU回し中…","CPU spinning…","CPU កំពុងបង្វិល…"],["ITエンジニア","IT engineer","វិស្វករ IT"],["◀ 順番を前へ","◀ Move earlier","◀ ផ្លាស់ទៅមុខ"],["【必ず止まる】","[Must stop] ","[ត្រូវឈប់]"],["お金がもらえる","gain money","ទទួលលុយ"],["そこそこの人生","A decent life","ជីវិតល្មម"],["どんなゲーム？","What is this game?","ហ្គេមនេះជាអ្វី?"],["のルーレット：","'s roulette: "," រ៉ូឡែត៖"],["まもなく開始…","Starting soon…","ចាប់ផ្តើមឆាប់ៗ…"],["インフレ ×2","Inflation ×2","អតិផរណា ×2"],["クイックマッチ","Quick match","ការប្រកួតរហ័ស"],["コピーしました","Copied","បានចម្លង"],["コードをコピー","Copy code","ចម្លងលេខកូដ"],["シソワット通り","Sisowath Quay","មហាវិថីព្រះស៊ីសុវត្ថិ"],["シハヌーク通り","Sihanouk Blvd","មហាវិថីព្រះសីហនុ"],["シルバーパゴダ","Silver Pagoda","វត្តព្រះកែវមរកត"],["スタートの順番","Starting order","លំដាប់ចាប់ផ្តើម"],["トンレサップ川","Tonle Sap River","ទន្លេសាប"],["ホストが決める","Host decides","ម្ចាស់បន្ទប់សម្រេច"],["ルームから出る","Leave room","ចាកចេញពីបន្ទប់"],["ルーレットは「","Roulette: \"","រ៉ូឡែត៖ «"],["ワット・プノン","Wat Phnom","វត្តភ្នំ"],["一発勝負に挑む","takes a gamble","ភ្នាល់ម្តង"],[" のボーナス"," bonus"," ប្រាក់រង្វាន់"],["からスタート"," to start"," ពេលចាប់ផ្តើម"],["事業の結果は…","Business results…","លទ្ធផលអាជីវកម្ម…"],["人生ルーレット","Life Roulette","រ៉ូឡែតជីវិត"],["今の移動手段：","Current ride: ","យានបច្ចុប្បន្ន៖"],["倍で返します。",".","។"],["孫が生まれる（","A grandchild is born (","ចៅកើត ("],["宇宙ヘルメット","Space helmet","មួកអវកាស"],["対戦に復帰中…","Rejoining match…","កំពុងចូលវិញ…"],["岬の高級ホテル","Luxury hotel on the cape","សណ្ឋាគារប្រណីតចុងជ្រោយ"],["放送をつづける","Keep broadcasting","បន្តការផ្សាយ"],["日系企業の通訳","Interpreter at a Japanese company","អ្នកបកប្រែក្រុមហ៊ុនជប៉ុន"],["波乱万丈の人生","A rollercoaster life","ជីវិតឡើងចុះ"],["給料日を迎える","reaches payday","ដល់ថ្ងៃបើកប្រាក់ខែ"],["資産　開票速報","Assets — live count","ទ្រព្យ — រាប់ផ្ទាល់"],["転職チャンス！","Job-change chance!","ឱកាសប្តូរការងារ!"],["遊び方・ルール","How to play & rules","របៀបលេង និងច្បាប់"],["／最悪の瞬間："," / Worst moment: "," / ពេលអាក្រក់បំផុត៖"],["★必ず止まる","★Must stop","★ត្រូវឈប់"],["いまの結果：","Current result: ","លទ្ធផលបច្ចុប្បន្ន៖"],["おばあちゃん","Grandma","យាយ"],["ついにゴール","finally reaches the goal","ទីបំផុតដល់គោលដៅ"],["に乗りかえた","",""],["みんなで勝負","Everyone competes","ប្រកួតគ្នាទាំងអស់"],["みんなで投票","Everyone votes","បោះឆ្នោតទាំងអស់គ្នា"],["を手に入れた"," acquired"," ទទួលបាន"],["を持っている"," owned already"," មានរួចហើយ"],["ゲーム開始！","Game start!","ហ្គេមចាប់ផ្តើម!"],["コースの長さ","Course length","ប្រវែងផ្លូវ"],["シルクハット","Top hat","មួកខ្ពស់"],["スタート資金","Starting money","លុយដើម"],["トゥクトゥク","Tuk-tuk","តុកតុក"],["ノロドム通り","Norodom Blvd","មហាវិថីព្រះនរោត្តម"],["バドミントン","Badminton","វាយសី"],["バブル ×5","Bubble ×5","ពពុះ ×5"],["ホームに戻る","Back to home","ត្រឡប់ទៅទំព័រដើម"],["マス進みます"," squares forward"," ប្រអប់ទៅមុខ"],["ミニゲーム！","Minigame!","ហ្គេមតូច!"],["モニボン通り","Monivong Blvd","មហាវិថីព្រះមុនីវង្ស"],["リバーサイド","Riverside","មាត់ទន្លេ"],["ルームを作る","Create a room","បង្កើតបន្ទប់"],["ルームコード","Room code","លេខកូដបន្ទប់"],["ルームマッチ","Room match","ការប្រកួតក្នុងបន្ទប់"],["全員 所持金","Everyone starts with ","អ្នកទាំងអស់មាន"],["内訳：所持金","Breakdown: cash ","លម្អិត៖ លុយ"],["奨学金の借金","Student-loan debt ","បំណុលអាហារូបករណ៍"],["市場の両替商","Market money changer","អ្នកប្តូរលុយនៅផ្សារ"],["指でスワイプ","swipe with your finger","អូសដោយម្រាមដៃ"],["最高の瞬間：","Best moment: ","ពេលល្អបំផុត៖"],["省庁の公務員","Government official","មន្ត្រីក្រសួង"],["速度：ふつう","Speed: normal","ល្បឿន៖ ធម្មតា"],["2倍（鬼）","2× (brutal)","2× (ខ្លាំង)"],["4. 職業","4. Jobs","4. អាជីព"],["NGO職員","NGO worker","បុគ្គលិក NGO"],["」の決断へ","\" — decision time","» — ពេលសម្រេចចិត្ត"],["」を選んだ","\"","»"],["お寺の学校","Pagoda school","សាលាវត្ត"],["お金がへる","lose money","បាត់លុយ"],["お金の規模","Money scale","ទំហំលុយ"],["に子どもが",": children ",": កូន"],["のニュース"," news"," ព័ត៌មាន"],["は仕事用の"," switched to a work "," ប្តូរទៅជិះ"],["は全員から"," gets from everyone "," ទទួលពីអ្នកទាំងអស់"],["わるいこと","Bad","អាក្រក់"],["オンライン","Online","អនឡាញ"],["シクロ乗り","Cyclo driver","អ្នកធាក់ស៊ីក្លូ"],["スタート！","Start!","ចាប់ផ្តើម!"],["バサック川","Bassac River","ទន្លេបាសាក់"],["ビュッフェ","Buffet","ប៊ូហ្វេ"],["ブレーキ！","Brake!","ហ្វ្រាំង!"],["ヘッドホン","Headphones","កាស"],["マイホーム","Home","ផ្ទះ"],["ミニゲーム","Minigame","ហ្គេមតូច"],["モトドップ","Motodop","ម៉ូតូឌុប"],["ロシア通り","Russian Blvd","មហាវិថីសហព័ន្ធរុស្ស៊ី"],["ワンピース","Dress","រ៉ូប"],["（安定）"," (stable)"," (ថេរ)"],["借金の返済","Debt repayment","ការសងបំណុល"],["全体マップ","Full map","ផែនទីទាំងមូល"],["出演者の順","Player order","តាមលំដាប់អ្នកលេង"],["国立博物館","National Museum","សារមន្ទីរជាតិ"],["子ども時代","Childhood","កុមារភាព"],["宇宙飛行士","Astronaut","អវកាសយានិក"],["宝くじ抽選","Lottery draw","ចាប់ឆ្នោត"],["家を購入！","Bought a home!","ទិញផ្ទះហើយ!"],["建設作業員","Construction worker","កម្មករសំណង់"],["必ず止まる","Must stop","ត្រូវឈប់"],["日本語教師","Japanese teacher","គ្រូភាសាជប៉ុន"],["水かけ祭り","Water fight","បាចទឹក"],["独立記念塔","Independence Monument","វិមានឯករាជ្យ"],["独身を貫く","Stay single","នៅលីវតទៅ"],["結婚する？","Get married?","រៀបការទេ?"],["結婚式代-","Wedding cost -","ថ្លៃរៀបការ -"],["給料ゲット","Payday","ទទួលប្រាក់ខែ"],["老後のお寺","Retirement pagoda","វត្តពេលចាស់"],["行きすぎ！","Overshot!","ហួស!"],["賞金　1位","Prize — 1st ","រង្វាន់ — លេខ ១"],["購入費 -","Purchase cost -","ថ្លៃទិញ -"],["通るだけで","just by passing","គ្រាន់តែឆ្លងកាត់"],["青春・就職","Youth & first job","យុវវ័យ និងការងារ"],["順番決定！","Order decided!","លំដាប់កំណត់រួច!"],["🎲 順番：","🎲 Order: ","🎲 លំដាប់៖"],["Tシャツ","T-shirt","អាវយឺត"],["」に統一","\" for everyone","» សម្រាប់អ្នកទាំងអស់"],["いいこと","Good","ល្អ"],["おだんご","Buns","សក់ក្រង"],["おまかせ","Random","ចៃដន្យ"],["がっしり","Sturdy","មាំ"],["くじ引き","Lottery","ចាប់ឆ្នោត"],["すくすく","Growing up","ធំធាត់"],["すぐ働く","Start working","ធ្វើការភ្លាម"],["すぐ就職","Worked right away","ធ្វើការភ្លាម"],["そのまま","As is","ដដែល"],["つづける","Continue","បន្ត"],["にっこり","Smile","ញញឹម"],["になった"," became"," បានក្លាយជា"],["に乗れる"," ride included"," មានយានជិះ"],["の給料が","'s salary "," ប្រាក់ខែ"],["びっくり","Surprised","ភ្ញាក់ផ្អើល"],["を買う？"," — buy?"," — ទិញទេ?"],["アンテナ","Antenna","អង់តែន"],["キャップ","Cap","មួក"],["クロマー","Krama","ក្រមា"],["ゲーセン","Arcade","ហាងហ្គេម"],["ショート","Short","ខ្លី"],["ジャージ","Tracksuit","ឈុតកីឡា"],["スコール","Downpour","ភ្លៀងធ្លាក់ខ្លាំង"],["タピオカ","Bubble tea","តែគុជ"],["チャンス","Chance","ឱកាស"],["ツンツン","Spiky","សក់ស្រួច"],["ニュース","News","ព័ត៌មាន"],["パーカー","Hoodie","អាវមានមួក"],["メコン川","Mekong River","ទន្លេមេគង្គ"],["ランダム","Random","ចៃដន្យ"],["ロッカー","Rocker","តារារ៉ុក"],["・持ち家"," · homeowner"," · មានផ្ទះ"],["　2位"," 2nd "," លេខ ២"],["で売却","",""],["・2位"," · 2nd "," · លេខ ២"],["世界一周","World trip","ជុំវិញពិភពលោក"],["人生TV","Life TV","ទូរទស្សន៍ជីវិត"],["人！（計","! (total ","! (សរុប"],["仮想通貨","Crypto","គ្រីបតូ"],["健康食品","Health food","អាហារសុខភាព"],["全員参加","Everyone plays","អ្នកទាំងអស់លេង"],["募集中…","Open…","ទំនេរ…"],["接続中…","Connecting…","កំពុងភ្ជាប់…"],["止まると","Land on it for","ឈប់លើវាដើម្បី"],["画面割れ","Cracked screen","អេក្រង់បែក"],["白線まで","To the line","ដល់បន្ទាត់"],["税務調査","Tax audit","សវនកម្មពន្ធ"],["結婚する","Get married","រៀបការ"],["給料日！","payday!","ថ្ងៃបើកប្រាក់ខែ!"],["買う（-","Buy (-","ទិញ (-"],["買わない","Don't buy","មិនទិញ"],["野球少年","Baseball kid","ក្មេងកីឡាបេស្បល"],["魔法使い","Wizard","អ្នកមន្តអាគម"],["−借金","− debt","− បំណុល"],["。1位",". 1st ","។ លេខ ១"],["あなた","You","អ្នក"],["おごり","Treat","ចិញ្ចឹម"],["お参り","Prayer","បន់ស្រន់"],["お布施","Offering","ធ្វើបុណ្យ"],["お年玉","New Year money","លុយចូលឆ្នាំ"],["お祝い","Celebration","អបអរ"],["かき氷","Shaved ice","ទឹកកកឈូស"],["ご祝儀","Wedding gifts","ចំណងដៃ"],["すぐに","right away ","ភ្លាម"],["に悲劇",": tragedy —",": សោកនាដកម្ម —"],["に朗報",": good news —",": ដំណឹងល្អ —"],["ねむい","Sleepy","ងងុយ"],["はもう"," already has a "," មាន"],["はやい","Fast","លឿន"],["ふつう","Normal","ធម្មតា"],["ぼうず","Shaved","ក្បាលទំពែក"],["を購入"," bought"," បានទិញ"],["アップ","up","ឡើង"],["アプリ","App","កម្មវិធី"],["キリッ","Serious","ម៉ឺងម៉ាត់"],["ギャル","Gal","ក្មេងស្រីម៉ូដ"],["ゲスト","Guest","ភ្ញៀវ"],["コンペ","Contest","ការប្រកួត"],["ゴール","Goal","គោលដៅ"],["シクロ","Cyclo","ស៊ីក្លូ"],["スーツ","Suit","ឈុតអាវធំ"],["ターン","",""],["テレビ","TV","ទូរទស្សន៍"],["ネコ娘","Cat girl","ក្មេងស្រីឆ្មា"],["ネコ耳","Cat ears","ត្រចៀកឆ្មា"],["バイク","Motorbike","ម៉ូតូ"],["パンク","Flat tire","បែកកង់"],["ペット","Pet","សត្វចិញ្ចឹម"],["ホスト","Host","ម្ចាស់បន្ទប់"],["ホーム","Home","ទំព័រដើម"],["ポニー","Ponytail","សក់ចងខាងក្រោយ"],["メガネ","Glasses","វ៉ែនតា"],["モール","Mall","ផ្សារទំនើប"],["リボン","Ribbon","បូ"],["ルール","Rules","ច្បាប់"],["ロング","Long","វែង"],["・既婚"," · married"," · រៀបការ"],["ずつ"," each"," ម្នាក់ៗ"],["乗り物","Ride","យានជិះ"],["会社員","Office worker","បុគ្គលិកក្រុមហ៊ុន"],["入れ歯","Dentures","ធ្មេញសិប្បនិម្មិត"],["出演者","Players","អ្នកលេង"],["効果音","Sound FX","សំឡេង"],["博物館","Museum","សារមន្ទីរ"],["参加者","Players","អ្នកចូលរួម"],["同窓会","Reunion","ជួបជុំ"],["奨学金","Scholarship","អាហារូបករណ៍"],["子ども","Kids","កូន"],["宝くじ","Lottery","ឆ្នោត"],["小バズ","Mini viral","ល្បីបន្តិច"],["小学校","Primary school","សាលាបឋម"],["推し活","Idol fan","គាំទ្រតារា"],["服の色","Clothes color","ពណ៌សម្លៀកបំពាក់"],["歯医者","Dentist","ពេទ្យធ្មេញ"],["水祭り","Water Festival","បុណ្យអុំទូក"],["王宮前","Palace square","មុខវាំង"],["社会人","Working life","ជីវិតការងារ"],["米農家","Rice farmer","កសិករស្រូវ"],["給料日","Payday","ថ្ងៃបើកប្រាក់ខែ"],["総資産","Total assets","ទ្រព្យសរុប"],["肌の色","Skin color","ពណ៌ស្បែក"],["自動で","Automatically","ដោយស្វ័យប្រវត្តិ"],["自転車","Bicycle","កង់"],["表彰台","Podium","វេទិការង្វាន់"],["記念塔","Monument","វិមាន"],["誕生日","Birthday","ថ្ងៃកំណើត"],["起業家","Entrepreneur","សហគ្រិន"],["速度：","Speed: ","ល្បឿន៖"],["遊び方","How to play","របៀបលេង"],["運動会","Sports day","ទិវាកីឡា"],["選んだ","chose","បានជ្រើស"],["配信者","Streamer","អ្នកផ្សាយផ្ទាល់"],["銀行員","Banker","បុគ្គលិកធនាគារ"],["閉じる","Close","បិទ"],["飲み会","Drinks","ពិធីផឹក"],["高級車","Luxury car","ឡានប្រណីត"],["髪の色","Hair color","ពណ៌សក់"],["魔女帽","Witch hat","មួកមេធ្មប់"],["（借金"," (debt "," (បំណុល"],["2人","2 players","២ នាក់"],["3人","3 players","៣ នាក់"],["4人","4 players","៤ នាក់"],["」：","\":","»៖"],["あり","On","មាន"],["お花","Flower","ផ្កា"],["が「"," \""," «"],["なし","Off","គ្មាន"],["の番","'s turn"," វេន"],["は「"," \""," «"],["サル","Monkey","ស្វា"],["スリ","Pickpocket","ចោរលួចហោប៉ៅ"],["ボブ","Bob","សក់ខ្លី"],["・子"," · kids "," · កូន"],["中継","LIVE","ផ្ទាល់"],["事故","Accident","គ្រោះថ្នាក់"],["人数","Players","ចំនួនអ្នកលេង"],["人脈","Network","ទំនាក់ទំនង"],["人間","Human","មនុស្ស"],["人）",")",")"],["介護","Care","មើលថែ"],["体型","Body","រាងកាយ"],["借金","Debt","បំណុល"],["健康","Health","សុខភាព"],["入院","Hospital","មន្ទីរពេទ្យ"],["全体","Map","ផែនទី"],["出産","Birth","កូនកើត"],["出資","Invest","វិនិយោគ"],["副業","Side job","ការងារក្រៅ"],["勝負","Gamble","ភ្នាល់"],["医者","Doctor","វេជ្ជបណ្ឌិត"],["卒業","Graduation","បញ្ចប់ការសិក្សា"],["博士","Professor","សាស្ត្រាចារ្យ"],["参加","Join","ចូល"],["双子","Twins","កូនភ្លោះ"],["夕日","Sunset","ថ្ងៃលិច"],["夜景","Night view","ទេសភាពយប់"],["大卒","Graduate","បញ្ចប់ការសិក្សា"],["失恋","Heartbreak","ខូចចិត្ត"],["学費","School fees","ថ្លៃសិក្សា"],["家に","'s family:"," គ្រួសារ៖"],["家族","Family","គ្រួសារ"],["寿司","Sushi","ស៊ូស៊ី"],["小柄","Petite","តូច"],["就職","Job","ការងារ"],["履歴","Log","កំណត់ត្រា"],["市場","Market","ផ្សារ"],["式場","Wedding hall","សាលមង្គលការ"],["徒歩","On foot","ដើរ"],["悲報","BAD NEWS","ដំណឹងអាក្រក់"],["手番","Turn","វេន"],["操作","Control","ការគ្រប់គ្រង"],["旅行","Trip","ដំណើរ"],["昇進","Promotion","ឡើងតំណែង"],["朗報","GOOD NEWS","ដំណឹងល្អ"],["朝市","Morning market","ផ្សារព្រឹក"],["標準","Standard","ស្តង់ដារ"],["残り","Left: ","នៅសល់៖"],["没収","Confiscated","រឹបអូស"],["洪水","Flood","ទឹកជំនន់"],["渋滞","Traffic jam","ស្ទះចរាចរណ៍"],["炎上","Backlash","រឿងអាស្រូវ"],["無職","Unemployed","គ្មានការងារ"],["爆速","Turbo","លឿនបំផុត"],["特番","SPECIAL","ពិសេស"],["独立","Independence","ឯករាជ្យ"],["独身","Single","នៅលីវ"],["王冠","Crown","មកុដ"],["王宮","Royal Palace","ព្រះបរមរាជវាំង"],["王様","King","ស្តេច"],["白衣","Lab coat","អាវពេទ្យ"],["着物","Kimono","គីម៉ូណូ"],["社長","CEO","ប្រធានក្រុមហ៊ុន"],["票）"," votes)"," សំឡេង)"],["細身","Slim","ស្គម"],["終電","Late night","យប់ជ្រៅ"],["結婚","Wedding","រៀបការ"],["結果","Results","លទ្ធផល"],["給料","Salary","ប្រាក់ខែ"],["罰金","Fine","ពិន័យ"],["老後","Old age","ចាស់ជរា"],["自伝","Memoir","ជីវប្រវត្តិ"],["花火","Fireworks","កាំជ្រួច"],["英語","English","អង់គ្លេស"],["表情","Face","ទឹកមុខ"],["設定","Settings","ការកំណត់"],["詐欺","Scam","បោកប្រាស់"],["誕生","Birth","កំណើត"],["賃貸","Renting","ជួលផ្ទះ"],["購入","Buy","ទិញ"],["転職","Job change","ប្តូរការងារ"],["速報","BREAKING","ព័ត៌មានថ្មី"],["速度","Speed","ល្បឿន"],["進路","Path","ផ្លូវជីវិត"],["遺産","Inheritance","មរតក"],["還暦","60th birthday","ខួប ៦០"],["長身","Tall","ខ្ពស់"],["階段","Stairs","ជណ្តើរ"],["風邪","Cold","ផ្តាសាយ"],["首位","1st","លេខ ១"],["髪型","Hair","ម៉ូដសក់"],["＋子"," + kids "," + កូន"],["＋家"," + house "," + ផ្ទះ"],["＋車"," + car "," + ឡាន"],["？！","?!","?!"],["ルーレット","roulette","រ៉ូឡែត"],["の番！","'s turn!"," វេន!"],["の番","'s turn"," វេន"],["が挑戦中…"," is playing…"," កំពុងលេង…"],["人生ルーレット　プノンペン版","Life Roulette — Phnom Penh","រ៉ូឡែតជីវិត — ភ្នំពេញ"],["人生ルーレット プノンペン版で","In Life Roulette Phnom Penh I ","ក្នុង Life Roulette ភ្នំពេញ ខ្ញុំ"],["になり、総資産"," became a "," ក្លាយជា"],["総資産","total assets ","ទ្រព្យសរុប"],["位！"," place!","!"],["すぐ就職","Worked right away","ធ្វើការភ្លាម"],["結果をXでシェア","Share result on X","ចែករំលែកលទ្ធផលលើ X"],["画像を保存","Save image","រក្សាទុករូបភាព"],["言語","Language","ភាសា"],["兄弟からおこづかいを取り立てる：好きな人を1人指名して5万もらう","Collect pocket money from a sibling: pick anyone and take 5万","ទារលុយហោប៉ៅពីបងប្អូន៖ ជ្រើសអ្នកណាម្នាក់ យក 5万"],["飲み会でじゃんけん勝負：指名した人とルーレット勝負。大きい数の人が相手から20万","Rock-paper-scissors at the bar: challenge someone to a spin-off. Higher number takes 20万","លេងអង្គុញនៅពិធីផឹក៖ ប្រកួតបង្វិលជាមួយអ្នកណាម្នាក់។ លេខធំយក 20万"],["隣の芝生は青い：好きな人と職業を交換できる","The grass is greener: swap jobs with anyone","ស្មៅអ្នកជិតខាងបៃតងជាង៖ ប្តូរការងារជាមួយអ្នកណាក៏បាន"],["昇進祝いに全員へクイティウをおごる（全員に5万ずつ払う）","Treat everyone to kuyteav for your promotion (pay everyone 5万)","ចិញ្ចឹមគុយទាវអ្នកទាំងអស់ដើម្បីអបអរឡើងតំណែង (បង់ម្នាក់ 5万)"],["昔貸したお金を返してもらう：好きな人を1人指名して20万もらう","Get back money you lent: pick anyone and take 20万","ទារលុយដែលធ្លាប់ឲ្យខ្ចី៖ ជ្រើសអ្នកណាម្នាក់ យក 20万"],["トゥクトゥク料金の値切り勝負：指名した人とルーレット勝負。大きい数の人が相手から30万","Tuk-tuk haggling battle: challenge someone to a spin-off. Higher number takes 30万","ប្រកួតតថ្លៃតុកតុក៖ ប្រកួតបង្វិលជាមួយអ្នកណាម្នាក់។ លេខធំយក 30万"],["だれから取り立てる？","Who do you collect from?","ទារពីអ្នកណា?"],["指名した人から","Take from the chosen player: ","យកពីអ្នកដែលបានជ្រើស៖ "],["だれと勝負する？","Who will you challenge?","ប្រកួតជាមួយអ្នកណា?"],["ルーレットで大きい数を出した方が、相手から","Whoever spins higher takes from the other: ","អ្នកបង្វិលបានលេខធំ យកពីម្ខាងទៀត៖ "],["指名バトル！","Showdown!","ការប្រកួត!"],["指名バトル","Showdown","ការប្រកួត"],["値切り勝負","Haggling battle","ប្រកួតតថ្លៃ"],["に勝負をいどんだ"," challenged "," ប្រកួតជាមួយ "],["バトル！","Battle!","ប្រកួត!"],["引き分け","Draw","ស្មើ"],["の勝ち！"," wins!"," ឈ្នះ!"],[" 対 "," vs "," ទល់ "],["交換できる職業がないので何もなし","No jobs to swap, nothing happens","គ្មានការងារសម្រាប់ប្តូរ"],["だれと職業を交換する？","Swap jobs with whom?","ប្តូរការងារជាមួយអ្នកណា?"],["相手は断れません。","They can't refuse.","គេមិនអាចបដិសេធបានទេ។"],["交換しない","Don't swap","មិនប្តូរ"],["いまの仕事：","Current job: ","ការងារបច្ចុប្បន្ន៖ "],["は職業を交換しなかった"," didn't swap jobs"," មិនបានប្តូរការងារ"],["が職業を交換！"," swapped jobs!"," បានប្តូរការងារ!"],["職業交換！","Job swap!","ប្តូរការងារ!"],["職業交換","Job swap","ប្តូរការងារ"],["は全員に"," treated everyone, "," ចិញ្ចឹមអ្នកទាំងអស់ "],["ずつおごった →"," each → "," ម្នាក់ → "],["取り立て","Collect","ទារលុយ"],["から"," from "," ពី "],["を取り立てた"," collected"," បានទារ"],["所持金 ","Cash ","លុយ "],["信号ダッシュ","Traffic Light Dash","រត់ពេលភ្លើងបៃតង"],["信号が青になった瞬間にタップ！早く押すほど高得点。赤のうちに押すとフライングで0点。","Tap the moment the light turns green! Faster = more points. Tapping on red is a false start: 0.","ចុចពេលភ្លើងប្តូរបៃតង! លឿនជាង ពិន្ទុច្រើន។ ចុចពេលក្រហម = ០។"],["バイクは何台？","How Many Motos?","ម៉ូតូប៉ុន្មានគ្រឿង?"],["交差点を走りぬけるバイクを数えよう。あとで台数を答える。近いほど高得点。","Count the motorbikes rushing through the junction, then answer. Closer = more points.","រាប់ម៉ូតូដែលបើកកាត់ផ្លូវបំបែក ហើយឆ្លើយ។ កាន់តែជិត ពិន្ទុកាន់តែច្រើន។"],["ノンバンチョック盛り","Num Banh Chok Stack","គរនំបញ្ចុក"],["左右に動く麺をタップで落として、お皿に高く積み上げよう。ずれた分は落ちる。","Tap to drop the sliding noodles and stack them high on the plate. Overhangs fall off.","ចុចទម្លាក់នំបញ្ចុកដែលរំកិល ហើយគរឲ្យខ្ពស់លើចាន។ ផ្នែកលើសនឹងធ្លាក់។"],["青になったらタップ","Tap on green","ចុចពេលបៃតង"],["今だ！","Now!","ឥឡូវ!"],["フライング！","False start!","ចុចមុន!"],["数えよう！ のこり","Count! Time left: ","រាប់! នៅសល់៖ "],["何台通った？","How many passed?","ឆ្លងកាត់ប៉ុន្មាន?"],["これで答える","Answer","ឆ្លើយ"],["正解は","Answer: ","ចម្លើយ៖ "],["台"," "," "],["段"," layers"," ជាន់"],["点"," pts"," ពិន្ទុ"],["個"," caught"," ផ្លែ"],["回"," taps"," ដង"],["秒","s","វិ"],["のこり","Left: ","នៅសល់៖ "],["連打！連打！","Tap! Tap!","ចុច! ចុច!"],["加速","Speed up","លឿន"],["乗り場","Stop","ចំណត"],["ブレーキ","Brake","ហ្វ្រាំង"],["の番","'s turn"," វេន"],["準備OK！スタート","Ready! Start","រួចរាល់! ចាប់ផ្តើម"],["挑戦中","playing","កំពុងលេង"],["第","Turn ","វេនទី "],["ゴールまで 残り","To goal: ","ដល់គោលដៅ៖ "],["マス"," sq"," ប្រអប់"],["スワイプ！","SWIPE!","អូស!"]];
+let TRRE=null,TRMAP=null;const JPRE=/[\u3040-\u30ff\u3400-\u9fff\uff01-\uff60]/;
+function tr(s){if(LANG==='ja'||typeof s!=='string'||!JPRE.test(s))return s;
+ if(!TRRE){TRMAP=new Map();const k=LANG==='en'?1:2;I18N.forEach(r=>TRMAP.set(r[0],r[k]||r[1]));TRRE=new RegExp([...TRMAP.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g')}
+ s=s.replace(TRRE,m=>TRMAP.get(m));
+ s=s.replace(/(-?[\d,]+)\s*万円?/g,(m,n)=>{const v=parseInt(n.replace(/,/g,''),10)*10;return (v<0?'-':'')+Math.abs(v).toLocaleString('en')+'k'});
+ return s.replace(/！/g,'!').replace(/？/g,'?').replace(/（/g,' (').replace(/）/g,')').replace(/：/g,': ').replace(/、/g,', ').replace(/。/g,'. ').replace(/／/g,' / ').replace(/[「『]/g,'"').replace(/[」』]/g,'"').replace(/　/g,' ').replace(/・/g,' · ').replace(/〜/g,'~').replace(/→/g,'→')}
+function trNode(n){if(n.nodeType===3){const t=tr(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}else if(n.nodeType===1&&n.tagName!=='SCRIPT'&&n.tagName!=='STYLE'){for(const a of ['placeholder','aria-label','title']){const v=n.getAttribute(a);if(v){const t=tr(v);if(t!==v)n.setAttribute(a,t)}}n.childNodes.forEach(trNode)}}
+if(LANG!=='ja'){document.documentElement.lang=LANG;document.title=tr(document.title);trNode(document.body);
+ new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+ const CP=CanvasRenderingContext2D.prototype;for(const fn of ['fillText','strokeText']){const o=CP[fn];CP[fn]=function(t,...a){t=tr(String(t));if(LANG==='km'&&/[\u1780-\u17ff]/.test(t)){const f=this.font;this.font=f.replace(/("[^"]+"|sans-serif)/,'"Noto Sans Khmer",$1');o.call(this,t,...a);this.font=f;return}return o.call(this,t,...a)}}}
+function setLang(l){try{localStorage.setItem('jr_lang',l)}catch(e){}location.reload()}
+
+// ================= 結果のシェア ・ 遊ばれ方の記録 =================
+const SITE='https://jinsei.emojiclash.com/';
+var gameLive=false;
+function ev(e,extra){if(API_BASE===SERVER_FALLBACK)return;try{const b=JSON.stringify(Object.assign({e,lang:LANG,mode:NET.online?'online':'local',course:RULES&&RULES.course},extra||{}));navigator.sendBeacon?navigator.sendBeacon(API_BASE+'/api/ev',b):fetch(API_BASE+'/api/ev',{method:'POST',body:b,keepalive:true})}catch(x){}}
+addEventListener('pagehide',()=>{if(gameLive&&players.length){const pct=Math.round(players.reduce((a,p)=>a+p.pos,0)/players.length/Math.max(1,LAST)*100);ev('quit',{pct});gameLive=false}});
+function shareCanvas(rs,me){const W=1200,H=630,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ g.fillStyle='#0a1630';g.fillRect(0,0,W,H);
+ g.fillStyle='#d7141a';g.fillRect(0,0,W,96);g.fillStyle='#fff';g.font='900 50px "M PLUS 1p",sans-serif';g.textBaseline='middle';g.fillText(tr('人生ルーレット　プノンペン版'),40,50);
+ g.font='800 30px "Barlow Condensed",sans-serif';g.textAlign='right';g.fillText('LIVE',W-40,50);g.textAlign='left';
+ const rank=rs.indexOf(me)+1;
+ g.fillStyle='#ffe14d';g.font='900 44px "M PLUS 1p",sans-serif';g.fillText(tr(`${me.p.name} は ${rank}位`),40,160,1120);
+ g.fillStyle='#fff';g.font='700 30px "M PLUS 1p",sans-serif';
+ const story=[me.p.college?tr({rupp:'王立プノンペン大学',puc:'PUC',cjcc:'CJCC'}[me.p.college]||'大学'):tr('すぐ就職'),me.p.hist.jobs.map(j=>tr(j)).join('→')||tr('無職'),me.p.married?tr('結婚'):tr('独身'),me.p.kids?tr(`子ども${me.p.kids}人`):'',me.p.house?tr(me.p.house.name):tr('賃貸')].filter(Boolean).join(' / ');
+ g.fillText(story,40,215,1120);
+ const mx=Math.max(1,...rs.map(r=>r.total));
+ rs.forEach((r,i)=>{const y=280+i*72,col=PCOL[players.indexOf(r.p)];g.fillStyle=r===me?'#1d3a6e':'#13284f';g.fillRect(40,y,1120,60);g.fillStyle=col;g.fillRect(40,y,12,60);
+  g.fillStyle='#fff';g.font='800 38px "Barlow Condensed",sans-serif';g.fillText(String(i+1),70,y+31);g.font='900 30px "M PLUS 1p",sans-serif';g.fillText(r.p.name,120,y+31,330);
+  g.fillStyle='#24406f';g.fillRect(470,y+22,440,16);g.fillStyle=col;g.fillRect(470,y+22,Math.max(4,Math.max(0,r.total)/mx*440),16);
+  g.fillStyle='#ffe14d';g.textAlign='right';g.font='800 40px "Barlow Condensed",sans-serif';g.fillText(fmtMoney(r.total),1140,y+31);g.textAlign='left'});
+ g.fillStyle='#9fc3ff';g.font='700 26px sans-serif';g.fillText('jinsei.emojiclash.com',40,H-30);
+ return c}
+function fmtMoney(n){return LANG==='ja'?fmt(n):tr(fmt(n))}
+async function shareResult(rs,mode){
+ const me=rs.find(r=>!r.p.cpu&&r.p.local!==false)||rs[0],rank=rs.indexOf(me)+1;
+ const text=tr(`人生ルーレット プノンペン版で${me.p.job?me.p.job.name+'になり、':''}総資産${fmt(me.total)}で${rank}位！`)+' #人生ルーレット';
+ const cv=shareCanvas(rs,me);const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+ if(mode==='save'){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jinsei-roulette.png';a.click();return}
+ const file=new File([blob],'jinsei-roulette.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text+' '+SITE});ev('share');return}catch(e){if(e&&e.name==='AbortError')return}}
+ open('https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(SITE),'_blank');ev('share');
+}
+
 let SPEED=1;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const sleep=ms=>wait(ms*SPEED);
+let FAST=false;const sleep=ms=>FAST?Promise.resolve():wait(ms*SPEED);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(n<0?'-':'')+Math.abs(n).toLocaleString()+'万円';
 let rng=Math.random;
@@ -405,34 +468,34 @@ function vib(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 
 // ================= 職業・家（カンボジア・プノンペン版） =================
 const JOBS_A=[ // 高校を出てすぐ働く
- {name:'トゥクトゥク運転手',icon:'🛺',sal:12,vary:3,ride:'tuktuk'},
- {name:'モトドップ（バイクタクシー）',icon:'🛵',sal:10,vary:3,ride:'moto'},
+ {name:'トゥクトゥク運転手',icon:'🛺',sal:16,vary:3,ride:'tuktuk'},
+ {name:'モトドップ（バイクタクシー）',icon:'🛵',sal:14,vary:3,ride:'moto'},
  {name:'縫製工場のワーカー',icon:'🧵',sal:26},
  {name:'ノンバンチョック屋台',icon:'🍜',sal:8,vary:4},
- {name:'市場の両替商',icon:'💱',sal:20,vary:2},
+ {name:'市場の両替商',icon:'💱',sal:17,vary:2},
  {name:'ホテルのスタッフ',icon:'🛎️',sal:25},
  {name:'建設作業員',icon:'🏗️',sal:27},
  {name:'米農家',icon:'🌾',sal:14,vary:3},
- {name:'シクロ乗り',icon:'🚲',sal:10,vary:3,ride:'cyclo'},
+ {name:'シクロ乗り',icon:'🚲',sal:13,vary:3,ride:'cyclo'},
 ];
 const JOBS_B=[ // 大学を出てから
  {name:'医者',icon:'🩺',sal:55},
- {name:'銀行員',icon:'🏦',sal:42},
- {name:'NGO職員',icon:'🤝',sal:38},
- {name:'ITエンジニア',icon:'💻',sal:45},
+ {name:'銀行員',icon:'🏦',sal:46},
+ {name:'NGO職員',icon:'🤝',sal:42},
+ {name:'ITエンジニア',icon:'💻',sal:48},
  {name:'省庁の公務員',icon:'🏛️',sal:36},
- {name:'不動産デベロッパー',icon:'🏙️',sal:10,vary:9},
+ {name:'不動産デベロッパー',icon:'🏙️',sal:4,vary:8},
  {name:'日本語教師',icon:'🗾',sal:34},
  {name:'起業家',icon:'🚀',sal:0,vary:10},
  {name:'TikToker',icon:'📱',sal:0,vary:8},
 ];
 const JOBS_C=[ // CJCC（日本語コース）から
- {name:'日系企業の通訳',icon:'🗣️',sal:34},
- {name:'日本語教師',icon:'🗾',sal:32},
- {name:'日系工場のマネージャー',icon:'🏭',sal:40},
- {name:'日本食レストラン店長',icon:'🍱',sal:20,vary:3},
- {name:'日本人向けツアーガイド',icon:'🗺️',sal:16,vary:4},
- {name:'日系IT企業のブリッジSE',icon:'🖥️',sal:44},
+ {name:'日系企業の通訳',icon:'🗣️',sal:40},
+ {name:'日本語教師',icon:'🗾',sal:38},
+ {name:'日系工場のマネージャー',icon:'🏭',sal:45},
+ {name:'日本食レストラン店長',icon:'🍱',sal:22,vary:4},
+ {name:'日本人向けツアーガイド',icon:'🗺️',sal:20,vary:4},
+ {name:'日系IT企業のブリッジSE',icon:'🖥️',sal:47},
 ];
 const HOUSES=[
  {name:'トゥールコークのショップハウス',icon:'🏘️',price:60,sell:55},
@@ -456,7 +519,7 @@ S('g','🛕','お寺の学校','お寺で読み書きを習う（+3万）',3);
 S('b','🚲','パンク','自転車がパンク（-2万）',-2);
 P();
 S('g','📚','小学校','小学校に入学。成績優秀で表彰（+5万）',5);
-S('b','🍧','かき氷','屋台のかき氷を食べすぎ（-1万）',-1);
+S('n','👉','取り立て','兄弟からおこづかいを取り立てる：好きな人を1人指名して5万もらう',p=>nominate(p,5));
 S('mg','🎮','ミニゲーム','全員参加のミニゲーム！上位はボーナス',p=>miniGame(p));
 S('g','💦','水かけ祭り','クメール正月の水かけで友だちが増える（+3万）',3);
 S('b','📱','画面割れ','スマホの画面がバキバキに（-5万）',-5);
@@ -486,7 +549,7 @@ S('g','🛍️','市場','セントラルマーケットで掘り出し物を転
 S('b','👛','スリ','市場で財布をスられる（-5万）',-5);
 P();
 S('g','🍀','宝くじ','宝くじ抽選（ルーレット×5万）',async p=>{const n=await spin(p,'宝くじ抽選');add(p,n*5)});
-S('b','🍻','飲み会','アンコールビールで朝まで飲み会（-5万）',-5);
+S('n','⚔️','指名バトル','飲み会でじゃんけん勝負：指名した人とルーレット勝負。大きい数の人が相手から20万',p=>duel(p,20));
 S('stop','💼','就職','【必ず止まる】ビジネス街で就職活動！大卒は職業カードを選ぶ。もう働いている人は転職のチャンス',p=>jobSelect(p,!!p.job),true);
 P();
 // 社会人（ワット・プノン〜川を渡ってチュロイチャンバー）
@@ -508,7 +571,7 @@ S('bet','🎲','勝負','勝負マス：ルーレットで一発勝負',p=>bet(p
 P();
 S('g','🤝','人脈','パーティーで大物と知り合う（+15万）',15);
 S('b','🍜','おごり','後輩にクイティウ（米麺）をおごりまくる（-5万）',-5);
-S('b','💔','失恋','失恋してやけ食い（-5万）',-5);
+S('n','🔁','職業交換','隣の芝生は青い：好きな人と職業を交換できる',p=>swapJob(p));
 S('n','🛺','出資','トゥクトゥク会社に出資（ルーレット×10万−50万）',async p=>{const n=await spin(p,'事業の結果は…');add(p,n*10-50)});
 S('g','🎂','誕生日','誕生日！全員から5万ずつもらう',p=>gift(p,5));
 P();
@@ -537,7 +600,7 @@ S('b','🏥','入院','デング熱で入院（-20万）',-20);
 P();
 S('kid','👶','双子','双子が生まれる（全員から10万のお祝い）',p=>baby(p,2));
 S('g','🗽','記念塔','独立記念塔の前でプロポーズを手伝い謝礼（+5万）',5);
-S('b','🚦','渋滞','シハヌーク通りの大渋滞で商談に遅刻（-10万）',-10);
+S('n','⚔️','値切り勝負','トゥクトゥク料金の値切り勝負：指名した人とルーレット勝負。大きい数の人が相手から30万',p=>duel(p,30));
 S('b','🏫','学費','子どもの学費（1人につき-15万）',p=>p.kids?add(p,-15*p.kids):log('子どもがいないので出費なし'));
 S('n','🚘','高級車','高級オープンカーを買う？（-80万。プノンペンでは成功の証）',p=>buyRide(p,'car',80));
 P();
@@ -549,7 +612,7 @@ S('g','💒','式場','コッ・ピッの結婚式場で司会のバイト（+10
 S('g','🌇','夜景','コッ・ピッの夜景デートで夫婦円満（+10万）',10);
 P();
 S('mg','🎮','ミニゲーム','全員参加のミニゲーム！上位はボーナス',p=>miniGame(p));
-S('b','🍣','寿司','日本食レストランにハマる（-15万）',-15);
+S('b','🍜','おごり','昇進祝いに全員へクイティウをおごる（全員に5万ずつ払う）',p=>payAll(p,5));
 S('g','📺','テレビ','テレビのクイズ番組で優勝（+30万）',30);
 S('b','🎣','詐欺','詐欺メッセージに引っかかる（-30万）',-30);
 P();
@@ -570,7 +633,7 @@ S('bet','🎲','勝負','勝負マス：ルーレットで一発勝負',p=>bet(p
 P();
 S('mg','🎮','ミニゲーム','全員参加のミニゲーム！上位はボーナス',p=>miniGame(p));
 S('g','📖','自伝','自伝がベストセラー（+50万）',50);
-S('b','💊','健康食品','怪しい健康食品を買わされる（-15万）',-15);
+S('n','👉','取り立て','昔貸したお金を返してもらう：好きな人を1人指名して20万もらう',p=>nominate(p,20));
 S('b','🧳','世界一周','世界一周旅行（-50万）',-50);
 S('g','🧺','ロシアンマーケット','ロシアンマーケットの屋台を孫に継ぐ（+20万）',20);
 P();
@@ -625,7 +688,7 @@ let infoT=0;function info(i){const q=B[i];const el=$('#info');el.textContent=`${
 function renderPlayers(){
  const ps=players.filter(p=>p.money!=null);if(!ps.length){$('#plates').innerHTML='';return}
  const mx=Math.max(1,...ps.map(p=>p.money)),top=ps.reduce((a,p)=>p.money>a.money?p:a,ps[0]);
- $('#plates').innerHTML=ps.map((p,i)=>`<div class="np ${i===turn&&!p.done&&curP?'cur':''} ${p.done?'done':''}" data-i="${i}" style="--c:${PCOL[i]}"><div class="t">${p===top?'<span class="badge">首位</span>':''}<span class="nmx">${esc(p.name)}</span><span class="mn">${p.money}<small>万</small></span></div><div class="meta"><span>${p.done?'ゴール':p.job?esc(p.job.name):'無職'}${p.married?'・既婚':''}${p.kids?'・子'+p.kids:''}${p.house?'・持ち家':''}</span>${p.debt?`<span class="db">借金${p.debt}万</span>`:''}</div><div class="bar"><i style="width:${Math.max(2,Math.max(0,p.money)/mx*100)}%"></i></div></div>`).join('');
+ $('#plates').innerHTML=ps.map((p,i)=>`<div class="np ${i===turn&&!p.done&&curP?'cur':''} ${p.done?'done':''}" data-i="${i}" style="--c:${PCOL[i]}"><div class="t">${p===top?'<span class="badge">首位</span>':''}<span class="nmx">${esc(p.name)}</span><span class="mn">${LANG==='ja'?p.money:(p.money*10).toLocaleString('en')}<small>${LANG==='ja'?'万':'k'}</small></span></div><div class="meta"><span>${p.done?'ゴール':p.job?esc(p.job.name):'無職'}${p.married?'・既婚':''}${p.kids?'・子'+p.kids:''}${p.house?'・持ち家':''}</span>${p.debt?`<span class="db">借金${p.debt}万</span>`:''}</div><div class="bar"><i style="width:${Math.max(2,Math.max(0,p.money)/mx*100)}%"></i></div></div>`).join('');
 }
 
 // ================= 3D マップ =================
@@ -657,7 +720,7 @@ const CONF=T?['#ff4f8b','#ffcf33','#4fc3f7','#7cfc9a','#ffffff','#b388ff'].map(c
 const PGEO=T&&new T.PlaneGeometry(.14,.22),CGEO=T&&new T.CylinderGeometry(.13,.13,.04,12);
 const COINM=T&&new T.MeshStandardMaterial({color:'#ffd54a',emissive:'#8a6400',metalness:.4,roughness:.3});
 const DROPM=T&&new T.MeshBasicMaterial({color:'#5aa9ff'});
-function burst(p,kind,count,colors){
+function burst(p,kind,count,colors){if(FAST)return;
  if(!scene||!p.ch)return;
  const mats=colors?colors.map(c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide})):CONF;
  for(let i=0;i<count;i++){
@@ -668,7 +731,7 @@ function burst(p,kind,count,colors){
   anims.push(t=>{const dt=Math.min(.05,(t-last)/1000);last=t;age+=dt;v.y-=g*dt;if(kind!=='coin'){v.x*=.98;v.z*=.98;if(v.y<-1.4)v.y=-1.4}m.position.addScaledVector(v,dt);m.rotation.x+=sp[0]*dt;m.rotation.y+=sp[1]*dt;if(age>2.2||m.position.y<.05){scene.remove(m);return true}});
  }
 }
-function rain(p){
+function rain(p){if(FAST)return;
  if(!scene||!p.ch)return;
  const cg=new T.Group(),cm=M('#6b6f80',{flatShading:true});
  [[-.35,0],[0,.12],[.35,0]].forEach(([x,y])=>{const s=new T.Mesh(new T.IcosahedronGeometry(.32,1),cm);s.position.set(x,y,0);cg.add(s)});
@@ -1288,6 +1351,7 @@ const LANE=[-.8,-.27,.27,.8];
 const tilePos=(i,k)=>{const p=TP[i],ry=TROT[i],l=LANE[k]||0;return new T.Vector3(p.x+Math.cos(ry)*l,p.y+.3,p.z-Math.sin(ry)*l)};
 function placeChars(){players.forEach((p,k)=>{p.ch.position.copy(tilePos(p.pos,k));p.ch.rotation.y=TROT[p.pos]})}
 function hopTo(p,i,k){return new Promise(res=>{
+ if(FAST){p.ch.position.copy(tilePos(i,players.indexOf(p)));p.ch.rotation.y=TROT[i];return res()}
  const ch=p.ch,ud=ch.userData,from=ch.position.clone(),to=tilePos(i,players.indexOf(p)),ride=ud.ride!=='walk',dur=Math.max(70,(ride?240:300)*SPEED),t0=performance.now();
  const r0=ch.rotation.y;let r1=Math.atan2(to.x-from.x,to.z-from.z);while(r1-r0>Math.PI)r1-=Math.PI*2;while(r1-r0<-Math.PI)r1+=Math.PI*2;
  sfx(ride?'tick':'hop',k);ud.busy=true;
@@ -1304,7 +1368,7 @@ function react(p,kind){
   else{b.rotation.z=Math.sin(k*Math.PI*6)*.2*(1-k);b.position.y=by-.04}});
 }
 function popup(p,text,color,big){
- if(!scene||!p.ch)return;const sc0=big?1.2:.8;const s=outSprite(text,color,sc0);s.position.copy(p.ch.position).add(new T.Vector3(0,(p.ch.userData.top||1.2)+1.1,0));scene.add(s);
+ if(FAST||!scene||!p.ch)return;const sc0=big?1.2:.8;const s=outSprite(text,color,sc0);s.position.copy(p.ch.position).add(new T.Vector3(0,(p.ch.userData.top||1.2)+1.1,0));scene.add(s);
  const t0=performance.now();anims.push(t=>{const k=(t-t0)/(big?900:1500);s.position.y+=.012;s.material.opacity=1-Math.max(0,k-.6)/.4;const sc=sc0*(k<.12?k/.12*1.2:1);s.scale.set(sc*4,sc,1);if(k>=1){scene.remove(s);return true}});
 }
 function hl(i){if(!ring)return;ring.visible=true;ring.scale.setScalar(1);ring.position.set(TP[i].x,TP[i].y+.36,TP[i].z)}
@@ -1343,7 +1407,7 @@ function loop(t){
 }
 
 // ================= ルーレット（スワイプで回す） =================
-function animateWheel(n,o){o=o||{};return new Promise(res=>{
+function animateWheel(n,o){o=o||{};if(FAST){rot=-((n-1)*36+18)*Math.PI/180;rot=((rot%(Math.PI*2))+Math.PI*2)%(Math.PI*2);drawWheel();return Promise.resolve()}return new Promise(res=>{
  const TWO=Math.PI*2,dir=o.dir<0?-1:1,pw=o.power==null?.45:o.power,c=((n-1)*36+18+(Math.random()*24-12))*Math.PI/180,cur=rot;
  const turns=3+Math.round(pw*5),base=dir>0?((-c-cur)%TWO+TWO)%TWO:((cur+c)%TWO+TWO)%TWO,end=cur+dir*(base+TWO*turns),dur=(1500+pw*1500)*SPEED+250,t0=performance.now();
  sfx('whoosh');
@@ -1419,11 +1483,11 @@ async function buyRide(p,kind,price){
  const i=await choose(p,`${RIDENAME[kind]}を買う？`,`今の移動手段：${RIDENAME[p.ride]||'徒歩'}`,[{label:`買う（-${price*RULES.scale}万）`,sub:kind==='car'?'ゴール時に30万で売れる':'見た目が変わるだけ。でも気分は最高'},{label:'買わない'}],()=>p.money>price*RULES.scale*1.3&&rng()<.6?0:1);
  if(i===0){curWhy=RIDENAME[kind];add(p,-price);setRide(p,kind);sfx('fanfare');log(`${nm(p)} は <b>${RIDENAME[kind]}</b> を手に入れた`);if(kind==='car')p.carVal=30}
 }
-const UNI={rupp:{n:'王立プノンペン大学（RUPP）',debt:100,sub:'国立。大卒の職業カード3枚から選べる'},puc:{n:'PUC（私立・英語で授業）',debt:160,sub:'学費は高いが、大卒の職業カードを4枚から選べる'},cjcc:{n:'CJCC（日本語コース）',debt:40,sub:'学費は安い。日系企業・日本語を使う職業カードが引ける'}};
+const UNI={rupp:{n:'王立プノンペン大学（RUPP）',debt:100,sub:'国立。大卒の職業カード3枚から選べる'},puc:{n:'PUC（私立・英語で授業）',debt:130,sub:'学費は高いが、大卒の職業カードを4枚から選べる'},cjcc:{n:'CJCC（日本語コース）',debt:40,sub:'学費は安い。日系企業・日本語を使う職業カードが引ける'}};
 async function shinro(p){const s=RULES.scale,keys=['rupp','puc','cjcc'];
- const opts=keys.map(k=>({label:UNI[k].n,sub:`奨学金の借金${UNI[k].debt*s}万。${UNI[k].sub}（就職は先のマス）`}));opts.push({label:'すぐ働く',sub:`すぐに+${50*s}万。トゥクトゥク運転手など、その場で職業カードを選ぶ`});
+ const opts=keys.map(k=>({label:UNI[k].n,sub:`奨学金の借金${UNI[k].debt*s*(COURSE==='short'?.5:1)}万。${UNI[k].sub}（就職は先のマス）`}));opts.push({label:'すぐ働く',sub:`すぐに+${50*s}万。トゥクトゥク運転手など、その場で職業カードを選ぶ`});
  const k=await choose(p,'高校卒業！進路を選べ','人生最初の大きな分かれ道。',opts,()=>Math.floor(rng()*4));
- if(k<3){const u=keys[k];p.college=u;p.debt+=UNI[u].debt*s;log(`🎓 ${nm(p)} は ${UNI[u].n} へ（借金${UNI[u].debt*s}万）`);popup(p,u==='rupp'?'RUPPへ！':u==='puc'?'PUCへ！':'CJCCへ！','#ffffff');sfx('ding');renderPlayers()}
+ if(k<3){const u=keys[k],dd=UNI[u].debt*s*(COURSE==='short'?.5:1);p.college=u;p.debt+=dd;log(`🎓 ${nm(p)} は ${UNI[u].n} へ（借金${dd}万）`);popup(p,u==='rupp'?'RUPPへ！':u==='puc'?'PUCへ！':'CJCCへ！','#ffffff');sfx('ding');renderPlayers()}
  else{log(`💪 ${nm(p)} はすぐ働く`);curWhy='すぐ働く';add(p,50);curWhy='';await jobSelect(p,false)}
 }
 async function jobSelect(p,isChange){
@@ -1445,6 +1509,25 @@ async function buyHouse(p){
  if(i<HOUSES.length){p.house=HOUSES[i];log(`${nm(p)} は <b>${p.house.name}</b> を購入`);sfx('fanfare');burst(p,'confetti',30);popup(p,'家を購入！','#ffffff');await sleep(700);curWhy='';add(p,-p.house.price,true);log(`${nm(p)} 購入費 -${p.house.price*RULES.scale}万 → ${fmt(p.money)}`)}
 }
 
+// ---- プレイヤー同士のからみ
+async function pickTarget(p,title,desc,score){const others=players.filter(q=>q!==p);
+ const opts=others.map(q=>({label:q.name,sub:`所持金 ${fmt(q.money)}${q.job?'・'+q.job.name:''}`}));
+ const i=await choose(p,title,desc,opts,()=>{let b=0;others.forEach((q,k)=>{if(score(q)>score(others[b]))b=k});return b});return others[i]}
+async function nominate(p,n){const t=await pickTarget(p,'だれから取り立てる？',`指名した人から${n*RULES.scale}万もらう`,q=>q.money);
+ curWhy='取り立て';add(t,-n,true);add(p,n,true);curWhy='';log(`👉 ${nm(p)} は ${nm(t)} から${n*RULES.scale}万を取り立てた`);popup(p,'+'+n*RULES.scale+'万','#ffe14d');popup(t,'-'+n*RULES.scale+'万','#ff6b81');sfx('cash');react(t,'sad');renderPlayers()}
+async function duel(p,n){const t=await pickTarget(p,'だれと勝負する？',`ルーレットで大きい数を出した方が、相手から${n*RULES.scale}万もらう`,q=>q.money);
+ banner('指名バトル！');sfx('drumroll',1);log(`⚔️ ${nm(p)} が ${nm(t)} に勝負をいどんだ`);
+ const a=await spin(p,'バトル！');const b=await spin(t,'バトル！');
+ if(a===b){log('⚔️ 引き分け');banner('引き分け');return}
+ const w=a>b?p:t,l=a>b?t:p;curWhy='指名バトル';add(l,-n,true);add(w,n,true);curWhy='';log(`⚔️ ${nm(w)} の勝ち！（${a} 対 ${b}）${nm(l)} から${n*RULES.scale}万`);banner(`${w.name}の勝ち！`);popup(w,'+'+n*RULES.scale+'万','#ffe14d');react(w,'happy');react(l,'sad');sfx('jackpot');renderPlayers()}
+async function swapJob(p){const others=players.filter(q=>q!==p&&q.job);if(!others.length||!p.job){log('交換できる職業がないので何もなし');return}
+ const opts=others.map(q=>({label:`${q.name}：${q.job.icon} ${q.job.name}`,sub:jobDesc(q.job)}));opts.push({label:'交換しない',sub:`いまの仕事：${p.job.name}`});
+ const i=await choose(p,'だれと職業を交換する？','相手は断れません。',opts,()=>{let b=-1,bv=expect(p.job);others.forEach((q,k)=>{if(expect(q.job)>bv){bv=expect(q.job);b=k}});return b<0?others.length:b});
+ if(i>=others.length){log(`${nm(p)} は職業を交換しなかった`);return}
+ const t=others[i];const j=p.job;p.job=t.job;t.job=j;p.hist.jobs.push(p.job.name);t.hist.jobs.push(t.job.name);
+ log(`🔁 ${nm(p)} と ${nm(t)} が職業を交換！（${p.job.name} ⇔ ${t.job.name}）`);banner('職業交換！');sfx('fanfare');react(p,'happy');react(t,'sad');renderPlayers()}
+async function payAll(p,n){for(const o of players)if(o!==p){add(p,-n,true);add(o,n,true)}log(`🍜 ${nm(p)} は全員に${n*RULES.scale}万ずつおごった → ${fmt(p.money)}`);popup(p,'-'+n*(players.length-1)*RULES.scale+'万','#ff6b81');sfx('bad');react(p,'sad');renderPlayers()}
+
 // ================= みんなでミニゲーム =================
 // CPUの点数は共通の乱数 rng、人間の点数は入力としてサーバー経由で共有（オンラインでも全員同じ結果になる）
 const MG={
@@ -1452,9 +1535,12 @@ const MG={
  boat:{name:'水祭りボートレース連打',icon:'🚣',desc:'5秒間、画面をひたすら連打してボートをこごう。連打の回数がそのまま点数。',unit:'回',cpu:()=>Math.round(24+rng()*18)},
  fruit:{name:'市場でフルーツキャッチ',icon:'🥭',desc:'指（マウス）でカゴを左右に動かしてフルーツをキャッチ。トゲトゲのドリアンは −2点！',unit:'個',cpu:()=>Math.round(7+rng()*11)},
 };
-const MG_KINDS=['brake','boat','fruit'];
+MG.signal={name:'信号ダッシュ',icon:'🚦',desc:'信号が青になった瞬間にタップ！早く押すほど高得点。赤のうちに押すとフライングで0点。',unit:'点',cpu:()=>Math.round(40+rng()*50)};
+MG.count={name:'バイクは何台？',icon:'🛵',desc:'交差点を走りぬけるバイクを数えよう。あとで台数を答える。近いほど高得点。',unit:'点',cpu:()=>Math.round(40+rng()*55)};
+MG.stack={name:'ノンバンチョック盛り',icon:'🍜',desc:'左右に動く麺をタップで落として、お皿に高く積み上げよう。ずれた分は落ちる。',unit:'段',cpu:()=>Math.round(3+rng()*6)};
+const MG_KINDS=['brake','boat','fruit','signal','count','stack'];
 const MGPRIZE=[30,10,0,0];
-let mgRunning=false;
+let mgRunning=false,mgLocal=false;
 function mgShow(html){const o=$('#mg');o.classList.remove('hidden');$('#mgBox').innerHTML=html}
 function mgHide(){$('#mg').classList.add('hidden')}
 function mgBoard(G,scores){return `<div class="mgl">${players.map((q,i)=>`<div class="mgr" style="--c:${PCOL[i]}"><span>${esc(q.name)}</span><b>${scores[i]==null?'…':scores[i]+G.unit}</b></div>`).join('')}</div>`}
@@ -1462,6 +1548,7 @@ async function miniGame(trig,kind){
  kind=kind||MG_KINDS[Math.floor(rng()*MG_KINDS.length)];const G=MG[kind];
  banner('ミニゲーム！');sfx('fanfare');duck(2);
  const scores=players.map(()=>null);mgRunning=true;
+ if(FAST){for(let i=0;i<players.length;i++){const q=players[i];if(q.cpu)scores[i]=G.cpu();else{const v=await humanInput(q,'mg',()=>mgPlay(kind,q,scores));scores[i]=v===null?G.cpu():Math.max(0,v|0)}}return mgFinish(G,scores)}
  mgShow(`<div class="mgh"><span>全員参加</span>${G.icon} ${G.name}</div><p class="mgd">${G.desc}</p><p class="mgp">賞金　1位 +${MGPRIZE[0]*RULES.scale}万　2位 +${MGPRIZE[1]*RULES.scale}万</p>${mgBoard(G,scores)}`);
  await sleep(2200);
  for(let i=0;i<players.length;i++){const q=players[i];let sc;
@@ -1471,28 +1558,57 @@ async function miniGame(trig,kind){
   scores[i]=sc;sfx('pop');
   mgShow(`<div class="mgh"><span>${esc(q.name)}</span>${G.icon} ${G.name}</div><p class="mgbig" style="color:${PCOL[i]}">${sc}${G.unit}</p>${mgBoard(G,scores)}`);await sleep(900);
  }
+ return mgFinish(G,scores);
+
+}
+async function mgFinish(G,scores){
  // 順位（同点は同じ順位）
  const order=players.map((q,i)=>i).sort((a,b)=>scores[b]-scores[a]||a-b);const rank=[];order.forEach((pi,k)=>{rank[pi]=k&&scores[pi]===scores[order[k-1]]?rank[order[k-1]]:k});
  mgShow(`<div class="mgh"><span>結果</span>${G.icon} ${G.name}</div><div class="mgl">${order.map(pi=>`<div class="mgr" style="--c:${PCOL[pi]}"><span>${rank[pi]+1}位　${esc(players[pi].name)}</span><b>${scores[pi]}${G.unit}${MGPRIZE[rank[pi]]?`　+${MGPRIZE[rank[pi]]*RULES.scale}万`:''}</b></div>`).join('')}</div><button class="big" id="mgOk" style="margin-top:12px">つづける</button>`);
  sfx('cheer');
- await new Promise(r=>{const b=$('#mgOk');const tm=setTimeout(r,4200*Math.max(.5,SPEED));b.onclick=()=>{clearTimeout(tm);sfx('click');r()}});
+ if(!FAST)await new Promise(r=>{const b=$('#mgOk');const tm=setTimeout(r,4200*Math.max(.5,SPEED));b.onclick=()=>{clearTimeout(tm);sfx('click');r()}});
  mgHide();mgRunning=false;
  order.forEach(pi=>{const pr=MGPRIZE[rank[pi]];if(pr){curWhy='ミニゲーム';add(players[pi],pr);curWhy=''}});
  log(`🎮 ミニゲーム「${G.name}」：${order.map(pi=>`${esc(players[pi].name)} ${scores[pi]}${G.unit}`).join('／')}`);
 }
 // 1人分をプレイして点数を返す（演出には Math.random を使い、共通の rng は使わない）
 function mgPlay(kind,q,scores){return new Promise(async res=>{
- const G=MG[kind];
+ const G=MG[kind];mgLocal=true;
  mgShow(`<div class="mgh"><span>${esc(q.name)} の番</span>${G.icon} ${G.name}</div><p class="mgd">${G.desc}</p><button class="big" id="mgGo">準備OK！スタート</button>${mgBoard(G,scores)}`);
  await new Promise(r=>$('#mgGo').onclick=()=>{audioInit();sfx('click');r()});
  mgShow(`<div class="mgh"><span>${esc(q.name)}</span>${G.icon} ${G.name}</div><div class="mgc"><canvas id="mgCv"></canvas><div id="mgMsg"></div></div>`);
  const cv=$('#mgCv'),W=360,H=380,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
- const msg=t=>{$('#mgMsg').textContent=t};
+ const msg=t=>{const e=$('#mgMsg');if(e)e.textContent=t};
  for(const c of ['3','2','1']){msg(c);sfx('tick');await wait(550)}msg('スタート！');sfx('ding');setTimeout(()=>msg(''),500);
  const sc=await MGRUN[kind](cv,g,W,H,msg);
- msg(`${sc}${G.unit}！`);sfx(sc>0?'coin':'bad');await wait(900);res(sc);
+ msg(`${sc}${G.unit}！`);sfx(sc>0?'coin':'bad');await wait(900);mgLocal=false;res(sc);
 })}
 const MGRUN={
+ signal:(cv,g,W,H,msg)=>new Promise(res=>{let st='red',t0=performance.now(),goAt=t0+1200+Math.random()*2300,done=false;
+  const draw=()=>{g.fillStyle='#4a4a4d';g.fillRect(0,0,W,H);g.fillStyle='#e9e3cf';for(let i=0;i<W;i+=40)g.fillRect(i,300,22,5);
+   g.fillStyle='#1b1b1b';g.fillRect(W/2-45,50,90,200);[['#d7141a',90,'red'],['#f2b134',150,'y'],['#2ecc71',210,'green']].forEach(([c,y,k])=>{g.fillStyle=st===k?c:'#333';g.beginPath();g.arc(W/2,y,26,0,7);g.fill()});
+   g.fillStyle='#fff';g.font='900 20px sans-serif';g.textAlign='center';g.fillText(st==='green'?'今だ！':'青になったらタップ',W/2,350)};
+  const press=e=>{e.preventDefault();if(done)return;done=true;cv.removeEventListener('pointerdown',press);const t=performance.now();if(st!=='green'){msg('フライング！');sfx('bad');setTimeout(()=>res(0),500);return}const ms=t-goAt;res(Math.max(0,Math.min(100,Math.round(100-(ms-180)/5))))};
+  cv.addEventListener('pointerdown',press);
+  const step=t=>{if(done)return;if(st==='red'&&t>=goAt){st='green';sfx('ding')}if(st==='green'&&t-goAt>2000){done=true;cv.removeEventListener('pointerdown',press);res(0);return}draw();requestAnimationFrame(step)};requestAnimationFrame(step)}),
+ count:(cv,g,W,H,msg)=>new Promise(res=>{const N=12+Math.floor(Math.random()*13),bikes=[];for(let i=0;i<N;i++)bikes.push({t:Math.random()*3600,y:120+Math.random()*170,d:Math.random()<.5?1:-1,c:['#d7141a','#1e5fb3','#f2b134','#2e8b57','#fff'][i%5]});
+  const t0=performance.now();
+  const step=t=>{const el=t-t0;g.fillStyle='#c9b48a';g.fillRect(0,0,W,H);g.fillStyle='#4a4a4d';g.fillRect(0,100,W,210);g.fillStyle='#e9e3cf';for(let i=0;i<W;i+=40)g.fillRect(i,203,22,4);
+   bikes.forEach(b=>{const k=(el-b.t)/900;if(k<0||k>1)return;const x=b.d>0?-30+k*(W+60):W+30-k*(W+60);g.fillStyle='#111';g.beginPath();g.arc(x-12,b.y+10,7,0,7);g.arc(x+12,b.y+10,7,0,7);g.fill();g.fillStyle=b.c;g.fillRect(x-14,b.y-4,28,10);g.fillStyle='#0a1630';g.beginPath();g.arc(x,b.y-14,7,0,7);g.fill()});
+   g.fillStyle='#0a1630';g.font='900 18px sans-serif';g.textAlign='left';g.fillText(`数えよう！ のこり${Math.max(0,(4600-el)/1000).toFixed(1)}秒`,12,40);
+   if(el<4600)requestAnimationFrame(step);else ask()};requestAnimationFrame(step);
+  function ask(){let v=10;const box=document.createElement('div');box.className='mgask';box.innerHTML=`<p>何台通った？</p><div><button data-d="-1">−</button><b>${v}</b><button data-d="1">＋</button></div><button class="big" data-ok="1">これで答える</button>`;cv.parentElement.appendChild(box);
+   box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ok){box.remove();msg(`正解は${N}台`);sfx(Math.abs(v-N)<=1?'coin':'bad');setTimeout(()=>res(Math.max(0,100-Math.abs(v-N)*12)),900);return}v=Math.max(0,Math.min(60,v+(+b.dataset.d)));box.querySelector('b').textContent=v;sfx('tick')}}}),
+ stack:(cv,g,W,H,msg)=>new Promise(res=>{let layers=[{x:W/2-70,w:140}],cur={x:0,w:140,dir:1},speed=170,done=false,last=performance.now();const LH=24,BASE=H-40;
+  const press=e=>{e.preventDefault();if(done)return;const top=layers[layers.length-1],l=Math.max(cur.x,top.x),r=Math.min(cur.x+cur.w,top.x+top.w);
+   if(r-l<=4){done=true;sfx('bad');fin();return}layers.push({x:l,w:r-l});sfx('pop');cur={x:cur.dir>0?0:W-(r-l),w:r-l,dir:-cur.dir};speed+=25;if(layers.length>=13){done=true;fin()}};
+  cv.addEventListener('pointerdown',press);
+  function fin(){cv.removeEventListener('pointerdown',press);draw();setTimeout(()=>res(layers.length-1),300)}
+  function draw(){g.fillStyle='#f3e3c0';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.beginPath();g.ellipse(W/2,BASE+18,110,16,0,0,7);g.fill();
+   const off=Math.max(0,layers.length-10)*LH;layers.forEach((L,i)=>{const y=BASE-i*LH+off;g.fillStyle=i?'#f7f1dc':'#d9cfb4';g.fillRect(L.x,y-LH+4,L.w,LH-4);g.strokeStyle='#e6dcc0';for(let k=L.x+4;k<L.x+L.w;k+=7){g.beginPath();g.moveTo(k,y-LH+6);g.lineTo(k,y-2);g.stroke()}});
+   if(!done){const y=BASE-layers.length*LH+off;g.fillStyle='#fffaea';g.fillRect(cur.x,y-LH+4,cur.w,LH-4)}
+   g.fillStyle='#0a1630';g.font='900 20px sans-serif';g.textAlign='left';g.fillText(`${layers.length-1}段`,12,32)}
+  const step=t=>{if(done)return;const dt=Math.min(.05,(t-last)/1000);last=t;cur.x+=cur.dir*speed*dt;if(cur.x<0){cur.x=0;cur.dir=1}if(cur.x+cur.w>W){cur.x=W-cur.w;cur.dir=-1}draw();requestAnimationFrame(step)};requestAnimationFrame(step)}),
  brake:(cv,g,W,H,msg)=>new Promise(res=>{
   const TX=292;let x=10,v=60,braking=false,done=false,t0=performance.now(),last=t0,crashed=false;
   const press=e=>{e.preventDefault();if(!braking&&!done){braking=true;sfx('bad')}};cv.addEventListener('pointerdown',press);
@@ -1538,7 +1654,7 @@ function rulesHTML(){const r=CFG.rules,s=r.scale,c=(t,l)=>`<span class="rtile" s
 <h3>1. ルーレットを回す</h3><p>自分の番になったら、右（スマホでは下）のルーレットを<b>指でスワイプ</b>して回します。タップやスペースキーでもOK。出た数だけマスを進みます。進むときはキャラの上に 1、2、3… と数が出ます。</p>
 <h3>2. マスの種類</h3><div class="rgrid">${c('g','いいこと')}<span>お金がもらえる</span>${c('b','わるいこと')}<span>お金がへる</span>${c('pay','給料日')}<span><b>通るだけで</b>給料がもらえる（学生はおこづかい）</span>${c('stop','★必ず止まる')}<span>進路・就職・結婚・マイホーム。<b>出た数が残っていても、ここで止まります</b></span>${c('kid','お祝い')}<span>子どもが生まれ、全員からお祝い金</span>${c('bet','一発勝負')}<span>ルーレットで大勝ち／大負け</span>${c('n','チャンス')}<span>転職・バイク・高級車など</span>${c('mg','ミニゲーム')}<span>止まると<b>全員参加のミニゲーム</b>。1位+${30*s}万・2位+${10*s}万</span></div>
 <h3>3. 人生の流れ</h3><p>子ども時代（トゥールコーク）→ ★進路（大学か、すぐ働くか）→ ビジネス街で★就職 → ワット・プノンの丘と日本橋を越えてチュロイチャンバーで★結婚 → リバーサイド・王宮・独立記念塔を通ってコッ・ピッで★マイホーム → ロシアンマーケットを抜けてお寺でゴール。</p>
-<h3>4. 職業</h3><p><b>すぐ働く</b>とトゥクトゥク運転手・縫製工場・屋台などから選べ、早くからお金が入ります。進学先は3つ。<b>王立プノンペン大学</b>（借金${100*s}万・大卒カード3枚）、<b>PUC</b>（借金${160*s}万・大卒カード4枚から選べる）、<b>CJCC</b>（借金${40*s}万・日系企業や日本語の仕事）。大卒カードには医者・ITエンジニア・銀行員など給料の高い職業があります。トゥクトゥク運転手やモトドップになると、キャラが仕事の乗り物に乗りかえます。</p>
+<h3>4. 職業</h3><p><b>すぐ働く</b>とトゥクトゥク運転手・縫製工場・屋台などから選べ、早くからお金が入ります。進学先は3つ。<b>王立プノンペン大学</b>（借金${100*s}万・大卒カード3枚）、<b>PUC</b>（借金${130*s}万・大卒カード4枚から選べる）、<b>CJCC</b>（借金${40*s}万・日系企業や日本語の仕事）。大卒カードには医者・ITエンジニア・銀行員など給料の高い職業があります。トゥクトゥク運転手やモトドップになると、キャラが仕事の乗り物に乗りかえます。</p>
 <h3>5. お金が足りないとき</h3><p>自動で${50*s}万ずつ借金します。借金はゴール時に${r.debt}倍で返します。</p>
 <h3>6. 勝ち負けの決まり方</h3><p><b>総資産</b> ＝ 所持金 ＋ 家の売値 ＋ 子ども1人${20*s}万 ＋ 高級車の売値 − 借金×${r.debt}${r.bonus?`。早くゴールした順に ${100*s}万・${50*s}万・${20*s}万 のボーナス`:''}。</p>
 <h3>操作</h3><p>盤面はドラッグで回転、ピンチ・ホイールで拡大。「全体マップ」でプノンペン全体を見渡せます。マスをタップすると内容が出ます。</p></div>`}
@@ -1556,14 +1672,14 @@ async function choose(p,title,desc,opts,cpuPick){
  if(!p.cpu){
   if(p.local===false)turnSub(`${p.name}が「${title.replace(/[？！]/g,'')}」を選んでいます…`);
   const v=await humanInput(p,'choose',()=>modal(`${esc(p.name)}　${title}`,desc,opts));
-  if(v!==null){const i=Math.max(0,Math.min(opts.length-1,v|0));if(p.local===false)log(`📡 ${nm(p)} は「${opts[i].label}」を選んだ`);return i}
+  if(v!==null&&v>=0){const i=Math.max(0,Math.min(opts.length-1,v|0));if(p.local===false)log(`📡 ${nm(p)} は「${opts[i].label}」を選んだ`);return i}
  }
  await sleep(650);const i=cpuPick?cpuPick():0;log(`🤖 ${nm(p)} は「${opts[i].label}」を選んだ`);return i;
 }
 function banner(text){const b=$('#flashT');b.textContent=text;b.style.background=/ハズレ|負け/.test(text)?'#13284f':'#d7141a';b.className='hud';void b.offsetWidth;b.className='hud go'}
 const LBL={g:['朗報','#0b8f4d'],b:['悲報','#3b4560'],pay:['給料','#0b8f4d'],stop:['速報','#d7141a'],kid:['朗報','#d63384'],bet:['勝負','#6a1b9a'],n:['中継','#13284f'],goal:['速報','#d7141a'],start:['中継','#13284f'],mg:['特番','#e8670c']};
 function headline(q,p){const n=p.name;switch(q.t){case 'g':return `${n}に朗報　${q.s}`;case 'b':return `${n}に悲劇　${q.s}`;case 'pay':return `${n}　給料日を迎える`;case 'kid':return `${n}家に${q.s}のニュース`;case 'stop':return `${n}　「${q.s}」の決断へ`;case 'bet':return `${n}　一発勝負に挑む`;case 'goal':return `${n}　ついにゴール`;case 'n':return `${n}　${q.s}`;case 'mg':return `${n}　ミニゲーム発動！`;default:return `${n}　${q.s}`}}
-function showCard(q,p,ms){return new Promise(res=>{
+function showCard(q,p,ms){if(FAST)return Promise.resolve();return new Promise(res=>{
  const L=$('#lower'),k=LBL[q.t]||LBL.n;L.style.setProperty('--lc',k[1]);L.style.setProperty('--pc',PCOL[players.indexOf(p)]);
  L.querySelector('.lab').textContent=k[0];L.querySelector('.hl').textContent=headline(q,p);L.querySelector('.sub').textContent=scaleTxt(q.d.replace('【必ず止まる】',''));L.querySelector('.who').textContent=`第${roundN}ターン`;
  L.className='hud';void L.offsetWidth;L.className='hud show';sfx('news');let done=false;
@@ -1603,7 +1719,8 @@ function setTurn(p){
 function turnSub(s){$('#turnSt').textContent=s}
 
 async function startGame(cfg){
- clearChars();
+ gameLive=true;setTimeout(()=>ev('start',{n:cfg.length}),0);
+ clearChars();applyCourse(RULES.course);
  players=cfg.map((c,i)=>({name:c.name,cpu:c.cpu,local:c.local!==false,cid:c.cid||null,emoji:EMO[i],look:Object.assign({},c.look||{}),ride:(c.look&&c.look.ride)||'walk',carVal:0,pos:0,money:RULES.money*RULES.scale,debt:0,job:null,raise:0,married:false,kids:0,house:null,college:false,done:false,hist:{jobs:[],best:{n:0,why:''},worst:{n:0,why:''}}}));
  if(scene){retexTiles();players.forEach((p,i)=>p.ch=makeChar(i,p.name,cfg[i].look));placeChars();camMode='follow';setOverview(false);theta=0}
  turn=0;finishCount=0;roundN=1;$('#roundN').textContent=1;$('#log').innerHTML='';$('#wheelNum').textContent='?';
@@ -1637,7 +1754,9 @@ async function ceremony(){
  const title=(i,n)=>i===0?'当選確実　勝ち組の人生':i===n-1?'波乱万丈の人生':'そこそこの人生';
  const mx=Math.max(1,...rs.map(r=>r.total));
  const html=rs.map((r,i)=>{const p=r.p,h=p.hist,c=PCOL[players.indexOf(p)];const story=[p.college?'大卒':'すぐ就職',h.jobs.join('→')||'無職',p.married?'結婚':'独身',p.kids?`子ども${p.kids}人`:'',p.house?p.house.name:'賃貸',RIDENAME[p.ride]||''].filter(Boolean).join('／');return `<div class="rk ${i===0?'r1':''}"><div class="no">${i+1}</div><div class="bd2"><div class="top"><span class="nm" style="--c:${c}">${esc(p.name)}</span><span class="tot">${fmt(r.total)}</span></div><div class="bar" style="--c:${c}"><i style="width:${Math.max(2,Math.max(0,r.total)/mx*100)}%"></i></div><span class="ttl ${i===0?'win':''}">${title(i,rs.length)}</span><small>${esc(story)}</small><small>最高の瞬間：${esc(h.best.why||'-')} ${h.best.n?'+'+h.best.n+'万':''}／最悪の瞬間：${esc(h.worst.why||'-')} ${h.worst.n?h.worst.n+'万':''}</small><small>内訳：所持金${p.money}＋家${r.house}＋子${r.kid}${r.car?'＋車'+r.car:''}−借金${r.debt}</small></div></div>`}).join('');
- await modal('開票結果　人生の勝者は',html,[{label:'ホームに戻る（もう一度放送する）'}]);
+ gameLive=false;ev('goal');
+ setTimeout(()=>{const x=$('#shX'),s=$('#shS');if(x)x.onclick=()=>shareResult(rs,'x');if(s)s.onclick=()=>shareResult(rs,'save')},0);
+ await modal('開票結果　人生の勝者は',html+'<div class="shr"><button class="x" id="shX">結果をXでシェア</button><button id="shS">画像を保存</button></div>',[{label:'ホームに戻る（もう一度放送する）'}]);
  bgmStart();if(podLabel)podLabel.visible=true;$('#wheelArea').classList.remove('hidden');onlineEnded();showHome();
 }
 
@@ -1671,6 +1790,7 @@ const PRESET_DEF=[11,1,13,14];
 const DEFLOOK=i=>Object.assign({ride:'walk'},PRESETS[PRESET_DEF[i]||0][1]);
 const RULEDEF=[
  {k:'money',name:'スタート資金',note:'最初に持っているお金',opts:[[50,'50万'],[100,'100万'],[300,'300万']]},
+ {k:'course',name:'コースの長さ',note:'ショートは大事なマス（進路・就職・結婚・マイホーム・ミニゲーム・出産）を残してマスを約半分にしたコース',opts:[['full','ふつう（130マス・約20分）'],['short','ショート（64マス・約10分）']]},
  {k:'scale',name:'お金の規模',note:'給料・イベント・家・借金の金額がまとめて×倍になる',opts:[[1,'ふつう'],[2,'インフレ ×2'],[5,'バブル ×5']]},
  {k:'debt',name:'借金の返済',note:'ゴール時に借金を何倍にして返すか',opts:[[1,'そのまま'],[1.2,'1.2倍'],[2,'2倍（鬼）']]},
  {k:'order',name:'スタートの順番',note:'「出演者の順」は出演者タブの ◀ ▶ で並べ替え。「ランダム」は放送開始時にくじ引きで決まる',opts:[['list','出演者の順'],['random','ランダム']]},
@@ -1678,7 +1798,7 @@ const RULEDEF=[
 ];
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 const LOOKKEYS=[['body',BODYS],['hairStyle',HAIRS],['outfit',OUTS],['acc',ACC],['face',FACES],['ride',RIDES]];
-function defaultCfg(){return{num:4,sel:0,players:[0,1,2,3].map(i=>({name:i?'CPU'+i:'あなた',cpu:i>0,look:DEFLOOK(i)})),rules:{money:100,course:'full',scale:1,debt:1.2,order:'list',bonus:1}}}
+function defaultCfg(){return{num:4,sel:0,players:[0,1,2,3].map(i=>({name:i?'CPU'+i:tr('あなた'),cpu:i>0,look:DEFLOOK(i)})),rules:{money:100,course:'full',scale:1,debt:1.2,order:'list',bonus:1}}}
 function cleanLook(lk,i){const d=DEFLOOK(i),o={};lk=lk||{};
  LOOKKEYS.forEach(([k,list])=>{o[k]=list.some(x=>x[0]===lk[k])?lk[k]:d[k]});
  o.cloth=CLOTH.includes(lk.cloth)||lk.cloth==='#212121'?lk.cloth:d.cloth;o.hair=HAIR.includes(lk.hair)?lk.hair:d.hair;o.skin=SKIN.includes(lk.skin)?lk.skin:d.skin;return o}
@@ -1710,10 +1830,11 @@ function showHome(){curP=null;camMode='home';distT=view.clientWidth<=760?12:8.8;
 const LOOKSEG={pRide:'ride',pBody:'body',pHairS:'hairStyle',pOut:'outfit',pAcc:'acc',pFace:'face',pCloth:'cloth',pHair:'hair',pSkin:'skin'};
 $('#home').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.id==='startBtn')return;audioInit();
+ if(b.dataset.lang){if(b.dataset.lang!==LANG)setLang(b.dataset.lang);return}
  if(b.dataset.tab){homeTab=b.dataset.tab;sfx('click');renderHome();return}
  const P=CFG.players[CFG.sel],par=b.parentElement;
  if(b.id==='rReset'){CFG.rules=defaultCfg().rules;sfx('click');saveCfg();renderHome();return}
- if(par.dataset.rule){const r=RULEDEF.find(x=>x.k===par.dataset.rule),o=r.opts.find(o=>String(o[0])===b.dataset.v);if(o)CFG.rules[r.k]=o[0];sfx('click');saveCfg();renderHome();return}
+ if(par.dataset.rule){const r=RULEDEF.find(x=>x.k===par.dataset.rule),o=r.opts.find(o=>String(o[0])===b.dataset.v);if(o)CFG.rules[r.k]=o[0];if(r.k==='course')applyCourse(CFG.rules.course);sfx('click');saveCfg();renderHome();return}
  if(par.id==='numSeg'){CFG.num=+b.dataset.v;CFG.sel=Math.min(CFG.sel,CFG.num-1);sfx('click');saveCfg();renderHome();previewChars();return}
  if(par.id==='pOrd'){const j=CFG.sel+(+b.dataset.d);if(j<0||j>=CFG.num)return;const t=CFG.players[CFG.sel];CFG.players[CFG.sel]=CFG.players[j];CFG.players[j]=t;CFG.sel=j;sfx('pop');saveCfg();renderHome();previewChars();return}
  if(par.id==='pTabs'){CFG.sel=+b.dataset.i;sfx('click');renderHome();const p=players[CFG.sel];if(p)react(p,'happy');return}
@@ -1732,7 +1853,7 @@ $('#startBtn').onclick=()=>{
  $('#home').classList.add('hidden');$('#stage').classList.remove('homeMode');if(ring){ring.visible=false;ring.scale.setScalar(1)}
  startGame(cfg);
 };
-$('#homeBtn').onclick=async()=>{sfx('click');const i=await modal('ホームに戻りますか？','いまの放送（ゲーム）は終了します。',[{label:'ホームに戻る'},{label:'放送をつづける'}]);if(i===0)location.reload()};
+$('#homeBtn').onclick=async()=>{sfx('click');const i=await modal('ホームに戻りますか？','いまの放送（ゲーム）は終了します。',[{label:'ホームに戻る'},{label:'放送をつづける'}]);if(i===0){try{sessionStorage.removeItem('jr_resume')}catch(x){}location.reload()}};
 document.querySelectorAll('#mctrl button').forEach(b=>b.onclick=()=>$('#'+b.dataset.proxy).click());
 function clk(){const d=new Date();$('#clk').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}clk();setInterval(clk,15000);
 // ================= オンライン対戦 =================
@@ -1767,12 +1888,13 @@ function netJoin(code,pub){
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}onNet(m)};
  ws.onerror=()=>{if(!NET.code)setNet('接続できませんでした'+offlineHint())};
  ws.onclose=()=>{if(NET.ws!==ws)return;NET.ws=null;clearInterval(NET.ping);clearInterval(NET.cdT);
-  if(NET.online){turnSub('通信が切れました。ホームに戻ってください');log('📡 通信が切れました')}
+  if(NET.online){turnSub('通信が切れました。自動で復帰します…');log('📡 通信が切れました。復帰します');setTimeout(()=>location.reload(),1200)}
   else{const was=NET.code;NET.code=null;NET.members=[];setNet(NET.err||(was?'ルームから切断されました':'接続できませんでした'+offlineHint()));if(homeTab==='o')renderOnline()}};
 }
 function onNet(m){
+ if(m.t==='hello'&&m.resume){FAST=true;setNet('対戦に復帰中…');log('📡 対戦に復帰中…')}
  if(m.t==='hello'){NET.cid=m.cid;NET.code=m.code;NET.pub=!!m.pub;setNet('');sfx('news');if(homeTab==='o')renderOnline()}
- else if(m.t==='error'){NET.err=m.msg;setNet(m.msg)}
+ else if(m.t==='error'){NET.err=m.msg;setNet(m.msg);try{sessionStorage.removeItem('jr_resume')}catch(x){}}
  else if(m.t==='members'){const before=NET.members.length;NET.members=Array.isArray(m.members)?m.members:[];NET.host=m.host;NET.pub=!!m.pub;if(NET.members.length>before&&before>0)sfx('pop');if(!NET.online&&homeTab==='o')renderOnline();quickAuto()}
  else if(m.t==='start'){clearInterval(NET.cdT);NET.cd=0;beginOnline(m)}
  else if(m.t==='input'){NET.buf.set(m.idx,m);const w=NET.waiters.get(m.idx);if(w){NET.waiters.delete(m.idx);w(m)}}
@@ -1780,12 +1902,26 @@ function onNet(m){
 }
 function waitNet(idx,cid){return new Promise(res=>{if(NET.buf.has(idx))return res(NET.buf.get(idx));if(NET.left.has(cid)||!NET.ws)return res(null);NET.waiters.set(idx,res);NET.waitCid.set(idx,cid)})}
 // 人間の入力を1つ受け取る。オフラインならその場のUI、オンラインならサーバーから届いた順番で受け取る。null なら退出済み（CPUが代行）
+// 人間の入力を1つ受け取る。オンラインでは、サーバーが配った順番の入力を使う。
+// v=-1：時間切れ（自動）、v=-2：退出したのでCPUに交代。同じ番号の入力はサーバーで1つに決まるので全員同じ結果になる。
+const TLIM={spin:30,choose:40,mg:75};let tlimT=0;
+function tlimShow(sec){clearInterval(tlimT);const el=$('#tlim');if(!el)return;if(!sec){el.textContent='';return}let s=sec;el.textContent='残り'+s+'秒';tlimT=setInterval(()=>{s--;el.textContent=s>0?'残り'+s+'秒':'';if(s<=0)clearInterval(tlimT)},1000)}
+function cancelLocalUI(){if(spinResolve){spinResolve=null;$('#spinBtn').disabled=true;$('#wheelArea').classList.remove('swipeMode')}if(!$('#modal').classList.contains('hidden'))$('#modal').classList.add('hidden');if(mgLocal){mgLocal=false;mgHide()}}
+function fastEnd(){FAST=false;placeChars();renderPlayers();log('📡 対戦に復帰しました');banner('復帰しました');if(scene){camMode='follow';setOverview(false)}}
 async function humanInput(p,kind,localUI){
  if(!NET.online)return localUI();
- const idx=inputIdx++;
- if(p.local){const v=await localUI();netSend({t:'input',idx,slot:players.indexOf(p),kind,v:v|0})}
- const m=await waitNet(idx,p.cid);
- if(m===null){p.cpu=true;p.local=false;log(`📡 ${nm(p)} が退出したので、ここからはCPUが代わりにプレイします`);renderPlayers();return null}
+ const idx=inputIdx++,slot=players.indexOf(p);let m;
+ if(NET.buf.has(idx))m=NET.buf.get(idx);
+ else{
+  if(FAST)fastEnd();
+  netSend({t:'wait',idx,slot,kind});tlimShow(TLIM[kind]||30);
+  const net=waitNet(idx,p.cid);
+  if(p.local){let done=false;localUI().then(v=>{if(!done)netSend({t:'input',idx,slot,kind,v:v|0})});m=await net;done=true;cancelLocalUI()}
+  else m=await net;
+  tlimShow(0);
+ }
+ if(m===null||m.v===-2){p.cpu=true;p.local=false;log(`📡 ${nm(p)} が戻ってこないので、ここからはCPUが代わりにプレイします`);renderPlayers();return null}
+ if(m.v===-1){log(`⏱ ${nm(p)} は時間切れ。自動で進めます`);return -1}
  return m.v;
 }
 function quickAuto(){
@@ -1807,14 +1943,14 @@ function beginOnline(m){
  NET.online=true;NET.buf.clear();NET.waiters.clear();NET.waitCid.clear();NET.left=new Set();inputIdx=0;
  rng=mulberry32(m.seed>>>0);RULES=cleanRules(m.rules);{const si=m.rules&&[0,1,2].includes(m.rules.speed)?m.rules.speed:0;setSpeed(si);log(`📡 ゲーム速度は全員「${SP[si][1]}」に統一`)}
  const cfg=(m.slots||[]).slice(0,4).map((s,i)=>({name:String(s.name||'P'+(i+1)).slice(0,8)||'P'+(i+1),cpu:!s.cid,local:s.cid===NET.cid,cid:s.cid||null,look:cleanLook(s.look,i)}));
- audioInit();bgmStart();sfx('news');
+ audioInit();bgmStart();sfx('news');try{sessionStorage.setItem('jr_resume',JSON.stringify({code:NET.code,pub:NET.pub,t:Date.now()}))}catch(x){}
  $('#home').classList.add('hidden');$('#stage').classList.remove('homeMode');if(ring){ring.visible=false;ring.scale.setScalar(1)}
  startGame(cfg);
 }
-function onlineEnded(){if(!NET.online)return;NET.online=false;rng=Math.random;if(NET.host===NET.cid)netSend({t:'end'});homeTab='o'}
+function onlineEnded(){try{sessionStorage.removeItem('jr_resume')}catch(x){}if(!NET.online)return;NET.online=false;rng=Math.random;if(NET.host===NET.cid)netSend({t:'end'});homeTab='o'}
 function renderOnline(){
  const el=$('#tabO');if(!el)return;const me=CFG.players[0];
- let h=`<div class="fl">あなたの名前（対戦相手に表示されます）</div><input type="text" id="oName" maxlength="8" placeholder="名前を入力" value="${esc(me.name==='あなた'?'':me.name||'')}" aria-label="あなたの名前"><p class="onote">見た目は「出演者」タブの1人目が使われます。</p>`;
+ let h=`<div class="fl">あなたの名前（対戦相手に表示されます）</div><input type="text" id="oName" maxlength="8" placeholder="名前を入力" value="${esc(me.name==='あなた'||me.name===tr('あなた')?'':me.name||'')}" aria-label="あなたの名前"><p class="onote">見た目は「出演者」タブの1人目が使われます。</p>`;
  if(!NET.code){
   h+=`<button class="obig" id="oQuick">クイックマッチ<small>だれかとすぐ対戦（最大4人・足りない分はCPU）</small></button>
   <button class="obig alt" id="oCreate">ルームを作る<small>コードを友だちに送って一緒に遊ぶ</small></button>
@@ -1837,7 +1973,7 @@ function renderOnline(){
 }
 $('#home').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- const nmOk=()=>{const v=(CFG.players[0].name||'').trim();if(!v||v==='あなた'){setNet('先に名前を入れてください');const i=$('#oName');if(i)i.focus();return false}return true};
+ const nmOk=()=>{const v=(CFG.players[0].name||'').trim();if(!v||v==='あなた'||v===tr('あなた')){setNet('先に名前を入れてください');const i=$('#oName');if(i)i.focus();return false}return true};
  if(['oQuick','oCreate','oJoin'].includes(b.id)&&!nmOk())return;
  if(b.id==='oQuick'){audioInit();sfx('click');netQuick()}
  else if(b.id==='oCreate'){audioInit();sfx('click');netCreate()}
@@ -1864,7 +2000,8 @@ async function boot(){
  try{await Promise.race([Promise.all([document.fonts.load('900 20px "M PLUS 1p"'),document.fonts.load('800 20px "M PLUS 1p"')]),wait(1800)])}catch(e){}
  if(T){try{initScene()}catch(e){console.error(e);const er=$('#err');if(er)er.textContent='3D表示を開始できませんでした（WebGL非対応の可能性）'}}
  else $('#err').textContent='3Dライブラリを読み込めませんでした。再読み込みしてください。';
- drawWheel();showHome();
+ drawWheel();showHome();ev('visit');document.querySelectorAll('.lng button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
+ try{const r=JSON.parse(sessionStorage.getItem('jr_resume')||'null');if(r&&r.code&&Date.now()-r.t<45*60000){homeTab='o';renderHome();netJoin(r.code,r.pub)}}catch(x){}
 }
 boot();
 
