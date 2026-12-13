@@ -755,7 +755,7 @@ const LMK=[
  {k:'indep',n:'独立記念塔',x:-3,z:5,r:1.6,i:90},
  {k:'stadium',n:'オリンピックスタジアム',x:-18,z:1.4,r:3.2,i:30},
  {k:'rupp',n:'王立プノンペン大学・CJCC',x:-26.8,z:-10.2,r:2.6,i:15},
- {k:'puc',n:'PUC',x:-25.6,z:-15.4,r:1.6,i:13},
+ {k:'puc',n:'PUC（パンニャサストラ大学）',x:-25.6,z:-15.6,r:1.9,i:13},
  {k:'russian',n:'ロシアンマーケット',x:-11.5,z:20.5,r:2.4,i:121},
  {k:'mall',n:'ショッピングモール',x:15.2,z:21.5,r:2.3,i:110},
  {k:'hotel',n:'岬の高級ホテル',x:22.8,z:-3.2,r:1.8,i:64},
@@ -950,7 +950,18 @@ function buildLandmarks(){
   else if(L.k==='stadium'){const pts=[new T.Vector2(2.2,0),new T.Vector2(3,0),new T.Vector2(3.2,1),new T.Vector2(2.4,1.05)];mk(g,new T.LatheGeometry(pts,32),mm('stad','#e8e4da'),0,0,0,1,1,.78);mk(g,new T.CircleGeometry(2.3,32),mm('pitch','#4f9a3a'),0,.06,0,1,1,.78).rotation.x=-Math.PI/2}
   else if(L.k==='rupp'){khmerHall(g,-.6,0,2.6,1.3,1.1,'#d9792b',2,false);mk(g,GBOX,mm('lawn','#5f9a3c'),-.6,.02,1.5,2.6,.04,1.3);
    mk(g,GBOX,mm('cjcc','#f4f4f0'),1.9,.65,.6,1.4,1.3,1.4);mk(g,GBOX,mm('cjccR','#c8102e'),1.9,1.33,.6,1.45,.08,1.45);signBoard(g,'RUPP',-.6,1.05,-.72,1.4,'#13284f');signBoard(g,'CJCC',1.9,.95,1.32,1.1,'#c8102e')}
-  else if(L.k==='puc'){const gl=new T.MeshStandardMaterial({color:'#6f9fc0',roughness:.12,metalness:.5,envMapIntensity:1.3});mk(g,GBOX,gl,0,1.4,0,2,2.8,1.5);mk(g,GBOX,mm('pucF','#f2efe8'),0,.3,0,2.2,.6,1.7);mk(g,GBOX,mm('pucB','#1b3f8a'),0,2.9,0,2.05,.18,1.55);signBoard(g,'PUC',0,2.35,.77,1.2,'#1b3f8a')}
+  else if(L.k==='puc'){ // パンニャサストラ大学：黄色い高層棟、各階に段々のひさしとバルコニー、入口にクメール破風
+   const W=2.8,D=1.7,F=9,FH=.48,y0=.1,yel=mm('pucY','#e2b24a',{roughness:.8}),eave=mm('pucE','#3e2a20',{roughness:.7}),rail=mm('pucR','#f1ece0'),win=mm('pucW','#7a2f22',{roughness:.5});
+   mk(g,GBOX,yel,0,y0+F*FH/2,0,W,F*FH,D);
+   for(let f=1;f<=F;f++){const y=y0+f*FH;mk(g,GBOX,eave,0,y-.02,.05,W+.3,.05,D+.4).rotation.x=.08;
+    for(const bx of [-.95,0,.95]){mk(g,GBOX,rail,bx,y-FH+.16,D/2+.12,.7,.14,.03);mk(g,GBOX,mm('pucS','#d8c9a8'),bx,y-FH+.09,D/2+.06,.72,.03,.14)}
+    for(const wx of [-.55,.55])mk(g,GBOX,win,wx,y-FH/2-.02,D/2+.005,.18,.16,.02)}
+   mk(g,GROOF,eave,0,y0+F*FH+.02,0,W+.4,.55,D+.5);
+   // 入口のクメール破風（金のレリーフ）
+   mk(g,GBOX,yel,0,.55,D/2+.45,1.1,.9,.6);mk(g,GROOF,mm('pucM','#5e1f16'),0,1.0,D/2+.6,1.35,.85,.3);mk(g,GROOF,mm('gold','#e3b341',{metalness:.6,roughness:.3}),0,1.05,D/2+.76,1.05,.65,.04);
+   mk(g,GCONE,mm('gold','#e3b341',{metalness:.6,roughness:.3}),0,1.95,D/2+.62,.06,.35,.06);
+   const fl=new T.Mesh(new T.PlaneGeometry(.32,.2),new T.MeshStandardMaterial({map:canvasTex(48,32,c=>{c.fillStyle='#032ea1';c.fillRect(0,0,48,32);c.fillStyle='#e00025';c.fillRect(0,8,48,16);c.fillStyle='#fff';c.fillRect(19,12,10,8)}),side:T.DoubleSide}));fl.position.set(-.45,1.25,D/2+.8);g.add(fl);mk(g,GCYL,rail,-.62,.75,D/2+.8,.025,1.2,.025);
+   signBoard(g,'PUC',0,.62,D/2+.76,.7,'#1b3f8a')}
   else if(L.k==='russian'){for(let i=0;i<3;i++){mk(g,GBOX,mm('rmw','#d9d2c2'),(i-1)*1.4,.45,0,1.3,.9,3.6);mk(g,GROOF,mm('tin','#9aa3a8',{metalness:.5,roughness:.5}),(i-1)*1.4,.9,0,1.5,.55,3.8)}}
   else if(L.k==='mall'){mk(g,GBOX,mm('mallw','#eceae4'),0,1.1,0,4,2.2,3);const gl=new T.MeshStandardMaterial({color:'#7fa6b8',roughness:.1,metalness:.5});mk(g,GBOX,gl,0,1.1,-1.52,3.2,1.6,.05);mk(g,GBOX,mm('mallSign','#d7141a'),0,2.05,-1.56,1.6,.4,.05)}
   else if(L.k==='hotel'){const gl=new T.MeshStandardMaterial({color:'#e9e4d8',roughness:.4});mk(g,GCYL,gl,0,3.5,0,2.4,7,1.6);mk(g,new T.CylinderGeometry(.5,.5,1,12),new T.MeshStandardMaterial({color:'#7fb0c4',roughness:.1,metalness:.5}),0,3.5,0,2.42,6.6,1.62)}
