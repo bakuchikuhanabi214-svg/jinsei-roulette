@@ -270,7 +270,8 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;color:#fff}
 <div class="hb">
 <div id="tabP">
 <div class="fl">人数</div><div class="seg" id="numSeg"></div>
-<div class="fl">編集する出演者</div><div class="pt" id="pTabs"></div>
+<div class="fl">編集する出演者（左から順番に回します）</div><div class="pt" id="pTabs"></div>
+<div class="seg" id="pOrd" style="margin-top:6px"><button data-d="-1">◀ 順番を前へ</button><button data-d="1">順番を後ろへ ▶</button></div>
 <div class="fl">名前（タップして入力・8文字まで）</div><input type="text" id="pName" maxlength="8" aria-label="名前" placeholder="名前を入力">
 <div class="fl">キャラ図鑑（タップで丸ごと着せ替え）</div><div class="pre" id="pPre"></div>
 <div class="fl">操作</div><div class="seg" id="pCpu"></div>
@@ -1553,11 +1554,16 @@ async function startGame(cfg){
  turn=0;finishCount=0;roundN=1;$('#roundN').textContent=1;$('#log').innerHTML='';$('#wheelNum').textContent='?';
  renderPlayers();
  log(`<b>ゲーム開始！</b> 全員 所持金${RULES.money*RULES.scale}万からスタート`);
- turn=0;
+ const ord=players.map((p,i)=>i);
+ if(RULES.order==='random'){shuffle(ord);banner('順番決定！');sfx('drumroll',1.2);
+  mgShow(`<div class="mgh"><span>くじ引き</span>スタートの順番</div><div class="mgl">${ord.map((pi,k)=>`<div class="mgr" style="--c:${PCOL[pi]}"><span>${k+1}番</span><b>${esc(players[pi].name)}</b></div>`).join('')}</div>`);
+  await wait(2600);mgHide();sfx('fanfare')}
+ log(`🎲 順番：${ord.map(pi=>esc(players[pi].name)).join(' → ')}`);
+ let tk=0;turn=ord[0];
  while(players.some(p=>!p.done)){
   const p=players[turn];
   if(!p.done){setTurn(p);await sleep(700);const n=await spin(p);await move(p,n)}
-  turn=(turn+1)%players.length;if(turn===0){roundN++;$('#roundN').textContent=roundN}
+  tk=(tk+1)%ord.length;turn=ord[tk];if(tk===0){roundN++;$('#roundN').textContent=roundN}
  }
  curP=null;renderPlayers();turnSub('全員ゴール　開票結果をお伝えします');
  await ceremony();
@@ -1612,11 +1618,12 @@ const RULEDEF=[
  {k:'money',name:'スタート資金',note:'最初に持っているお金',opts:[[50,'50万'],[100,'100万'],[300,'300万']]},
  {k:'scale',name:'お金の規模',note:'給料・イベント・家・借金の金額がまとめて×倍になる',opts:[[1,'ふつう'],[2,'インフレ ×2'],[5,'バブル ×5']]},
  {k:'debt',name:'借金の返済',note:'ゴール時に借金を何倍にして返すか',opts:[[1,'そのまま'],[1.2,'1.2倍'],[2,'2倍（鬼）']]},
+ {k:'order',name:'スタートの順番',note:'「出演者の順」は出演者タブの ◀ ▶ で並べ替え。「ランダム」は放送開始時にくじ引きで決まる',opts:[['list','出演者の順'],['random','ランダム']]},
  {k:'bonus',name:'ゴール順ボーナス',note:'早くゴールした順に 100万・50万・20万',opts:[[1,'あり'],[0,'なし']]},
 ];
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 const LOOKKEYS=[['body',BODYS],['hairStyle',HAIRS],['outfit',OUTS],['acc',ACC],['face',FACES],['ride',RIDES]];
-function defaultCfg(){return{num:4,sel:0,players:[0,1,2,3].map(i=>({name:i?'CPU'+i:'あなた',cpu:i>0,look:DEFLOOK(i)})),rules:{money:100,scale:1,debt:1.2,bonus:1}}}
+function defaultCfg(){return{num:4,sel:0,players:[0,1,2,3].map(i=>({name:i?'CPU'+i:'あなた',cpu:i>0,look:DEFLOOK(i)})),rules:{money:100,scale:1,debt:1.2,order:'list',bonus:1}}}
 function cleanLook(lk,i){const d=DEFLOOK(i),o={};lk=lk||{};
  LOOKKEYS.forEach(([k,list])=>{o[k]=list.some(x=>x[0]===lk[k])?lk[k]:d[k]});
  o.cloth=CLOTH.includes(lk.cloth)||lk.cloth==='#212121'?lk.cloth:d.cloth;o.hair=HAIR.includes(lk.hair)?lk.hair:d.hair;o.skin=SKIN.includes(lk.skin)?lk.skin:d.skin;return o}
@@ -1653,6 +1660,7 @@ $('#home').addEventListener('click',e=>{
  if(b.id==='rReset'){CFG.rules=defaultCfg().rules;sfx('click');saveCfg();renderHome();return}
  if(par.dataset.rule){const r=RULEDEF.find(x=>x.k===par.dataset.rule),o=r.opts.find(o=>String(o[0])===b.dataset.v);if(o)CFG.rules[r.k]=o[0];sfx('click');saveCfg();renderHome();return}
  if(par.id==='numSeg'){CFG.num=+b.dataset.v;CFG.sel=Math.min(CFG.sel,CFG.num-1);sfx('click');saveCfg();renderHome();previewChars();return}
+ if(par.id==='pOrd'){const j=CFG.sel+(+b.dataset.d);if(j<0||j>=CFG.num)return;const t=CFG.players[CFG.sel];CFG.players[CFG.sel]=CFG.players[j];CFG.players[j]=t;CFG.sel=j;sfx('pop');saveCfg();renderHome();previewChars();return}
  if(par.id==='pTabs'){CFG.sel=+b.dataset.i;sfx('click');renderHome();const p=players[CFG.sel];if(p)react(p,'happy');return}
  if(par.id==='pCpu'){P.cpu=b.dataset.v==='1';sfx('click');saveCfg();renderHome();return}
  if(b.id==='pRand'){P.look={body:pickOne(BODYS)[0],hairStyle:pickOne(HAIRS)[0],outfit:pickOne(OUTS)[0],acc:pickOne(ACC)[0],face:pickOne(FACES)[0],ride:pickOne(RIDES)[0],cloth:pickOne(CLOTH),hair:pickOne(HAIR),skin:pickOne(SKIN)};sfx('coin')}
