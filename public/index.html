@@ -1477,9 +1477,9 @@ function tileTex(q,i){const col=TCOL[q.t]||'#555';return canvasTex(256,256,g=>{
 function buildStage(){const c=homeCenter();const pv=canvasTex(128,128,g=>{g.fillStyle='#d9ccb0';g.fillRect(0,0,128,128);g.strokeStyle='#bba98a';g.lineWidth=2;for(let i=0;i<=128;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,128);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(128,i);g.stroke()}});pv.wrapS=pv.wrapT=T.RepeatWrapping;pv.repeat.set(6,6);
  const pl=new T.Mesh(new T.CircleGeometry(5.2,40),new T.MeshStandardMaterial({map:pv,roughness:.9,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8}));pl.rotation.x=-Math.PI/2;pl.position.set(c.x,c.y+.06,c.z);pl.receiveShadow=true;scene.add(pl);
  const rim=new T.Mesh(new T.RingGeometry(5.2,5.5,40),M('#d7141a',{polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8}));rim.rotation.x=-Math.PI/2;rim.position.set(c.x,c.y+.065,c.z);scene.add(rim);
- const bk=new T.Group();bk.position.set(c.x,c.y,c.z-3.4);scene.add(bk);mk(bk,GBOX,M('#0a1630'),0,1.4,0,6.4,2.8,.2);
+ const bk=new T.Group();bk.position.set(c.x,c.y,c.z-4.4);scene.add(bk);mk(bk,GBOX,M('#0a1630'),0,1.8,0,6.4,3.6,.2);
  const tx=canvasTex(512,128,g=>{g.fillStyle='#0a1630';g.fillRect(0,0,512,128);g.fillStyle='#d7141a';g.fillRect(0,0,120,128);g.fillStyle='#fff';g.font='900 46px "Barlow Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('LIVE',60,66);g.font='900 52px "M PLUS 1p",sans-serif';g.fillText('人生ルーレット',316,66)});
- const sg=new T.Mesh(new T.PlaneGeometry(6,1.5),new T.MeshBasicMaterial({map:tx,toneMapped:false}));sg.position.set(0,2,.11);bk.add(sg);
+ const sg=new T.Mesh(new T.PlaneGeometry(6,1.5),new T.MeshBasicMaterial({map:tx,toneMapped:false}));sg.position.set(0,2.75,.11);bk.add(sg);
  for(const s of [-1,1]){palm(c.x+s*4.6,c.z-2.6,Math.random,false)}BP.build();BF.build()}
 function flag(i,label){const p=TP[i],ry=TROT[i],ox=Math.cos(ry)*1.35,oz=-Math.sin(ry)*1.35;
  const pole=sh(new T.Mesh(new T.CylinderGeometry(.05,.05,2.2,8),M('#ddd')));pole.position.set(p.x+ox,p.y+1.25,p.z+oz);scene.add(pole);
@@ -1502,7 +1502,8 @@ function buildPodium(){
  const s=textSprite('表彰台','#1c1540cc','#ffcf33',.5);s.position.y=2.2;s.material.depthTest=true;g.add(s);podLabel=s;
  g.position.copy(P0);scene.add(g);
 }
-const homeCenter=()=>{const v=new T.Vector3(LMQ.home.x,0,LMQ.home.z);v.y=groundY(v.x,v.z);return v};
+const homeCenter=()=>{const v=new T.Vector3(LMQ.stadium.x,0,LMQ.stadium.z); // ホーム画面はオリンピックスタジアムの競技場の上（周りが開けていて見やすい）
+v.y=groundY(v.x,v.z);return v};
 const homePos=i=>{const c=homeCenter();return new T.Vector3(c.x+(i-(CFG.num-1)/2)*1.35,c.y,c.z)};
 const LANE=[-.8,-.27,.27,.8];
 const tilePos=(i,k)=>{const pl=players[k],bl=pl&&pl.lane==='B'&&TPB[i],p=bl?TPB[i]:TP[i],ry=bl?TROTB[i]:TROT[i],l=LANE[k]||0;return new T.Vector3(p.x+Math.cos(ry)*l,p.y+.3,p.z-Math.sin(ry)*l)};
@@ -2033,7 +2034,7 @@ function renderHome(){
 }
 function previewChars(){if(!scene)return;clearChars();players=CFG.players.slice(0,CFG.num).map((c,i)=>({pos:0,ch:makeChar(i,c.name,c.look)}));players.forEach((p,i)=>p.ch.position.copy(homePos(i)))}
 function rebuildChar(i,quiet){if(!scene)return;const p=players[i];if(!p||!p.ch)return;scene.remove(p.ch);const c=CFG.players[i];p.ch=makeChar(i,c.name,c.look);p.ch.position.copy(homePos(i));if(!quiet){react(p,'happy');burst(p,'confetti',14)}}
-function showHome(){curP=null;camMode='home';distT=view.clientWidth<=760?12:8.8;phi=1.2;$('#home').classList.remove('hidden');$('#stage').classList.add('homeMode');hideLower();renderHome();previewChars()}
+function showHome(){curP=null;camMode='home';distT=view.clientWidth<=760?12.5:9.5;phi=view.clientWidth<=760?.92:1.1;$('#home').classList.remove('hidden');$('#stage').classList.add('homeMode');hideLower();renderHome();previewChars()}
 const LOOKSEG={pRide:'ride',pBody:'body',pHairS:'hairStyle',pOut:'outfit',pAcc:'acc',pFace:'face',pCloth:'cloth',pHair:'hair',pSkin:'skin'};
 $('#home').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.id==='startBtn')return;audioInit();
