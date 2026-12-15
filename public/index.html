@@ -878,12 +878,17 @@ function facadeAtlas(){const S=256;return canvasTex(S*4,S*2,g=>{
  cell(6,()=>{R('#ffffff',0,0,S,S);win(30,30,196,150,'#5d8aa0','#f0ece2');R('#ece8de',10,190,236,12);R('rgba(255,255,255,.8)',10,170,236,4);for(let x=14;x<244;x+=14)R('#ddd',x,170,2,22)});
  // 7 寺院・公共（白壁と赤茶の帯）
  cell(7,()=>{R('#ffffff',0,0,S,S);R('#b5553a',0,0,S,20);win(80,60,96,130,'#4a5a62','#efe6d2')});
+ const grime=(k,ac)=>cell(k,()=>{for(let i=0;i<14;i++){const x=Math.random()*S,w=4+Math.random()*16,y=Math.random()*S*.4,h=S*(.3+Math.random()*.7);const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'rgba(60,55,45,.22)');gr.addColorStop(1,'rgba(60,55,45,0)');g.fillStyle=gr;g.fillRect(x,y,w,h)}
+  const gb=g.createLinearGradient(0,S*.7,0,S);gb.addColorStop(0,'rgba(50,45,38,0)');gb.addColorStop(1,'rgba(50,45,38,.28)');g.fillStyle=gb;g.fillRect(0,S*.7,S,S*.3);
+  for(let i=0;i<40;i++){g.fillStyle=`rgba(70,60,50,${Math.random()*.08})`;g.fillRect(Math.random()*S,Math.random()*S,6+Math.random()*30,4+Math.random()*20)}
+  if(ac){const x=ac[0],y=ac[1];R('#d9d9d4',x,y,46,30);R('#a9a9a4',x+4,y+4,26,22);g.strokeStyle='#888';g.lineWidth=2;g.beginPath();g.arc(x+17,y+15,9,0,7);g.stroke();R('#555',x-2,y+30,50,3)}});
+ grime(0,[200,190]);grime(1,[170,186]);grime(3,null);grime(5,[30,170]);grime(7,null);grime(4,null);
 })}
-let FATLAS=null;
+let FATLAS=null;const NIGHTU={value:0};
 // 外壁の柄を区画ごとに選べるマテリアル
 function facadeMat(){if(!FATLAS){FATLAS=facadeAtlas();FATLAS.anisotropy=4}const m=new T.MeshStandardMaterial({vertexColors:true,map:FATLAS,roughness:.82});
- m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float sty;varying float vSty;').replace('#include <uv_vertex>','#include <uv_vertex>\nvSty=sty;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vSty;').replace('#include <map_fragment>',`float st=floor(vSty+.5);if(st<.5&&vUv.y<1.)st=4.;vec2 fu=fract(vUv)*.98+.01;float row=floor(st/4.);vec2 auv=vec2((mod(st,4.)+fu.x)/4.,.5+(fu.y-row)*.5);vec4 texelColor=texture2D(map,auv);texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;`)};
+ m.onBeforeCompile=sh=>{sh.uniforms.nightU=NIGHTU;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float sty;varying float vSty;').replace('#include <uv_vertex>','#include <uv_vertex>\nvSty=sty;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vSty;uniform float nightU;float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\nif(nightU>0.){vec3 wc=texelColor.rgb;float win=step(wc.r*1.12,wc.b)*step(wc.b,.5)*step(.012,wc.b);float on=step(.58,hsh(floor(vUv)+vec2(st*7.,0.)));float sg=(st>3.5&&st<4.5&&fu.y>.74&&fu.y<.95)?1.:0.;totalEmissiveRadiance+=nightU*(win*on*vec3(1.6,1.15,.62)*(.6+.8*hsh(floor(vUv)*1.7))+sg*diffuseColor.rgb*4.);}`).replace('#include <map_fragment>',`float st=floor(vSty+.5);if(st<.5&&vUv.y<1.)st=4.;vec2 fu=fract(vUv)*.98+.01;float row=floor(st/4.);vec2 auv=vec2((mod(st,4.)+fu.x)/4.,.5+(fu.y-row)*.5);vec4 texelColor=texture2D(map,auv);texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;`)};
  m.customProgramCacheKey=()=>'facade';return m}
 let TEXS=null;
 function texs(){if(TEXS)return TEXS;TEXS={shop:facadeTex('shop'),glass:facadeTex('glass'),wood:facadeTex('wood'),win:facadeTex('win')};for(const k in TEXS){TEXS[k].wrapS=TEXS[k].wrapT=T.RepeatWrapping}return TEXS}
@@ -898,9 +903,10 @@ function buildTerrain(){
  const W=CB[2]-CB[0],H=CB[3]-CB[1],N=2048;
  const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');
  const sx=N/W,sz=N/H,P=(x,z)=>[(x-CB[0])*sx,(z-CB[1])*sz];
- g.fillStyle='#cbbb98';g.fillRect(0,0,N,N);
+ g.fillStyle='#a8a290';g.fillRect(0,0,N,N);
  let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647;
  for(let k=0;k<26000;k++){const v=r();g.fillStyle=v<.5?`rgba(150,128,92,${.05+r()*.06})`:`rgba(226,214,186,${.05+r()*.07})`;g.fillRect(r()*N,r()*N,2+r()*6,2+r()*6)}
+ for(let k=0;k<9000;k++){g.fillStyle=`rgba(${88+r()*30},${110+r()*30},${60+r()*20},${.18+r()*.25})`;g.beginPath();g.arc(r()*N,r()*N,1.5+r()*5,0,7);g.fill()} // 庭や空き地の草
  // 緑地
  const G=CITY.green;for(let o=0;o<G.length;){const t=G[o],n=G[o+1];const pts=undelta(G,o+2,n,2);o+=2+n*2;g.fillStyle=GCOL[t]||GCOL[0];g.beginPath();pts.forEach((p,i)=>{const q=P(p[0]*K,p[1]*K);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.fill()}
  // 川岸の泥
@@ -950,12 +956,17 @@ function ribbon3(pts,w,mat,y0,wuv){const P=[],I=[],U=[];let acc=0;
 function mergeRibbons(list,mat,cast){if(!list.length)return null;let P=[],I=[],U=[],o=0;for(const r of list){P=P.concat(r.P);U=U.concat(r.U);for(const i of r.I)I.push(i+o);o+=r.P.length/3}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();g.computeBoundingSphere();const m=new T.Mesh(g,mat);m.receiveShadow=true;m.castShadow=!!cast;scene.add(m);return m}
 const RW=[24,20,16,13,9,8,6];
-let ROADTEX=null,ROADL=[];
+let ROADTEX=null,ROADL=[],RALL=[],RJ=[];
 function buildRoads(){
  const noise=(W,H,base,n,a)=>canvasTex(W,H,g=>{g.fillStyle=base;g.fillRect(0,0,W,H);for(let i=0;i<n;i++){g.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'0,0,0'},${Math.random()*a})`;g.fillRect(Math.random()*W,Math.random()*H,2,2)}});
  const aniso=renderer.capabilities.getMaxAnisotropy();
  // 舗装（白線なし）
- const asA=noise(128,128,'#4a4a4d',700,.06),asB=noise(128,128,'#56565a',500,.06);
+ const crack=(g,W,c,n)=>{g.strokeStyle=c;g.lineWidth=1;for(let k=0;k<n;k++){let x=Math.random()*W,y=Math.random()*W;g.beginPath();g.moveTo(x,y);for(let j=0;j<8;j++){x+=(Math.random()-.5)*30;y+=(Math.random()-.5)*30;g.lineTo(x,y)}g.stroke()}};
+ const asA=canvasTex(512,512,g=>{g.fillStyle='#4c4c4e';g.fillRect(0,0,512,512);for(let k=0;k<6000;k++){g.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'0,0,0'},${Math.random()*.07})`;g.fillRect(Math.random()*512,Math.random()*512,2,2)}
+  for(let k=0;k<10;k++){g.fillStyle=`rgba(${Math.random()<.5?'30,30,32':'95,92,88'},.35)`;g.fillRect(Math.random()*512,Math.random()*512,30+Math.random()*90,20+Math.random()*60)}
+  for(let k=0;k<14;k++){g.fillStyle='rgba(20,18,16,.18)';g.beginPath();g.ellipse(Math.random()*512,Math.random()*512,8+Math.random()*26,5+Math.random()*14,Math.random()*3,0,7);g.fill()}crack(g,512,'rgba(20,20,20,.35)',14)});
+ const asB=canvasTex(512,512,g=>{g.fillStyle='#8d887e';g.fillRect(0,0,512,512);for(let k=0;k<6000;k++){g.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'40,35,30'},${Math.random()*.08})`;g.fillRect(Math.random()*512,Math.random()*512,2,2)}
+  for(let k=0;k<20;k++){g.fillStyle=`rgba(${Math.random()<.5?'70,64,56':'150,144,132'},.25)`;g.beginPath();g.ellipse(Math.random()*512,Math.random()*512,10+Math.random()*50,8+Math.random()*30,Math.random()*3,0,7);g.fill()}crack(g,512,'rgba(40,36,30,.45)',22)});
  for(const t of [asA,asB]){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso}
  // 白線だけの透明テクスチャ（中央の破線＋両端の線）
  ROADTEX=canvasTex(64,128,g=>{g.clearRect(0,0,64,128);g.fillStyle='#ece6d2';g.fillRect(30,10,4,52);g.fillStyle='#ddd5bd';g.fillRect(1,0,3,128);g.fillRect(60,0,3,128)});
@@ -964,9 +975,15 @@ function buildRoads(){
  const mB=new T.MeshStandardMaterial({map:asB,roughness:.9,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  const mL=new T.MeshStandardMaterial({map:ROADTEX,transparent:true,alphaTest:.3,depthWrite:false,roughness:.7,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
  const A=[],Bl=[],R=CITY.roads,all=[];ROADL=[];
- const WU=7*K; // 舗装テクスチャ1枚＝7m
+ const WU=16*K; // 舗装テクスチャ1枚＝16m
  for(let o=0;o<R.length;o++){const r=R[o],t=r[0],n=r[1];let x=0,z=0;const pts=[],keys=[];for(let i=0;i<n;i++){x+=r[2+i*3];z+=r[3+i*3];keys.push(Math.round(x*2)+','+Math.round(z*2));const lift=r[4+i*3]/10,X=x*K,Z=z*K;pts.push([X,lift>0?DECK*lift+.02:(hillF(X,Z)>.05?hillF(X,Z)+.03:.02),Z])}
   const w=RW[t]*K;(t<=2?A:Bl).push(ribbon3(pts,w,null,0,WU));all.push({t,w,pts,keys});if(t<=2)ROADL.push({t,w,d:pts})}
+// 歩道（模様入りタイル）：大きい道の舗装の下に、両側3.5mずつ広い帯を敷く
+ const swT=canvasTex(128,128,g=>{g.fillStyle='#8f877a';g.fillRect(0,0,128,128);g.strokeStyle='rgba(60,52,44,.55)';g.lineWidth=2;for(let i=0;i<2;i++)for(let j=0;j<2;j++){const x=i*64,y=j*64;g.strokeRect(x+1,y+1,62,62);g.beginPath();g.arc(x+(i^j?64:0),y+64,32,Math.PI*1.5,Math.PI*2*(i^j?.75:1)+ (i^j?0:0));g.stroke();g.beginPath();g.arc(x+(i^j?0:64),y,28,0,7);g.stroke()}
+  for(let k=0;k<300;k++){g.fillStyle=`rgba(${Math.random()<.5?'30,25,20':'200,190,170'},${Math.random()*.12})`;g.fillRect(Math.random()*128,Math.random()*128,2+Math.random()*5,2+Math.random()*5)}});
+ swT.wrapS=swT.wrapT=T.RepeatWrapping;swT.anisotropy=aniso;
+ const mS=new T.MeshStandardMaterial({map:swT,roughness:.9,polygonOffset:true,polygonOffsetFactor:-.5,polygonOffsetUnits:-.5});
+ const SW=[];for(const r of all)if(r.t<=2)SW.push(ribbon3(r.pts,r.w+7*K,null,-.004,2.6*K));mergeRibbons(SW,mS);
  mergeRibbons(A,mA);mergeRibbons(Bl,mB);
  // 交差点を探す：同じ点に3本以上の道の端が集まる所（道の途中の点は2本分と数える）
  const J=new Map();
@@ -975,6 +992,7 @@ function buildRoads(){
  for(const r of all)r.keys.forEach((k,i)=>{const e=J.get(k);if(!e||e.c<3||e.done)return;e.done=1;
   const ws=e.ws.slice().sort((a,b)=>b-a);const rad=ws[1]*.62+.6*K; // 2番目に広い道の幅で白線を切る
   const p=r.pts[i];jl.push([p[0],p[2],rad])});
+ RALL=all;RJ=jl;
  for(const j of jl){const ck=Math.floor(j[0]/cell)+','+Math.floor(j[1]/cell);(JP.get(ck)||JP.set(ck,[]).get(ck)).push(j)}
  // ボードの道（ルート）の上には白線を描かない
  const RP=new Map(),rc=2*MS;const addR=(x,z)=>{const k=Math.floor(x/rc)+','+Math.floor(z/rc);(RP.get(k)||RP.set(k,[]).get(k)).push([x,z])};
@@ -1247,11 +1265,137 @@ function initBatches(){if(BW)return;const tx=texs();
  BF=new Batch(new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true,side:T.DoubleSide}));
  BGOLD=new Batch(new T.MeshStandardMaterial({vertexColors:true,metalness:.6,roughness:.3}));
  BWOOD=new Batch(new T.MeshStandardMaterial({vertexColors:true,map:tx.wood,roughness:.9}))}
+
+// ---- 勾配屋根 ----
+function minRect(pts){let best=null;const n=pts.length;for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];let ux=b.x-a.x,uy=b.y-a.y;const L=Math.hypot(ux,uy);if(L<1e-6)continue;ux/=L;uy/=L;
+  let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const p of pts){const u=p.x*ux+p.y*uy,v=-p.x*uy+p.y*ux;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+  const ar=(u1-u0)*(v1-v0);if(!best||ar<best.area)best={area:ar,ux,uy,u0,u1,v0,v1}}
+ if(!best)return null;let {ux,uy,u0,u1,v0,v1}=best;if(u1-u0<v1-v0){[ux,uy]=[-uy,ux];const a0=u0,a1=u1;u0=v0;u1=v1;v0=-a1;v1=-a0}
+ return {area:best.area,ux,uy,u0,u1,v0,v1}}
+const ROOFC=[['#8a321f',30],['#73281f',12],['#561d25',12],['#1d47b8',16],['#2a5fcc',6],['#7d868c',12],['#a29e94',6],['#3d2b38',6]];
+function roofCol(rnd){let t=rnd()*100;for(const [c,w] of ROOFC){if((t-=w)<0)return c}return ROOFC[0][0]}
+let RMAT=null;function roofMat(){if(RMAT)return RMAT;const t=canvasTex(128,128,g=>{g.fillStyle='#fff';g.fillRect(0,0,128,128);for(let y=0;y<128;y+=8){g.fillStyle='rgba(0,0,0,.16)';g.fillRect(0,y,128,2);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,y+2,128,1)}
+  for(let i=0;i<220;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.08})`;g.fillRect(Math.random()*128,Math.random()*128,3+Math.random()*10,2+Math.random()*6)}});
+ t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;RMAT=new T.MeshStandardMaterial({vertexColors:true,map:t,roughness:.75,metalness:.05,side:T.DoubleSide});return RMAT}
+function roofP(R,mr,y,rnd){const o=.5*K,{ux,uy}=mr,vx=-uy,vy=ux;const u0=mr.u0-o,u1=mr.u1+o,v0=mr.v0-o,v1=mr.v1+o;
+ const ox=mr.off?mr.off[0]:0,oz=mr.off?mr.off[1]:0;const P=(u,v,yy)=>[ox+ux*u+vx*v,yy,oz+uy*u+vy*v];const W=v1-v0,L=u1-u0,vm=(v0+v1)/2;
+ const c=new T.Color(roofCol(rnd));c.offsetHSL(0,0,(rnd()-.5)*.06);c.convertSRGBToLinear();c.multiplyScalar(1.2);
+ const metal=c.b>c.r||Math.abs(c.r-c.g)<.08;const rh=W*(metal?.22:.34);const gable=metal&&rnd()<.7;
+ const ins=gable?0:Math.min(W/2,L/2);const ra=u0+ins,rb=u1-ins,Y=y+rh,S=1/(3*K);
+ const face=(a,b,cc,d)=>{const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[cc[0]-a[0],cc[1]-a[1],cc[2]-a[2]];let n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];const nl=Math.hypot(...n)||1;n=n.map(q=>q/nl);if(n[1]<0){n=n.map(q=>-q);if(d){const t=b;b=d;d=t}else{const t=b;b=cc;cc=t}}
+  const uv=p=>[((p[0]-ox)*ux+(p[2]-oz)*uy)*S,(p[1]-y)*S*2.5];if(d)R.quad(a,b,cc,d,n,c,[uv(a),uv(b),uv(cc),uv(d)]);else R.tri(a,b,cc,n,c,uv(a),uv(b),uv(cc))};
+ // 長い2面
+ face(P(u0,v0,y),P(u1,v0,y),P(rb,vm,Y),P(ra,vm,Y));face(P(u1,v1,y),P(u0,v1,y),P(ra,vm,Y),P(rb,vm,Y));
+ if(gable){const wc=new T.Color('#e8e2d6');R.tri(P(u0,v1,y),P(u0,v0,y),P(u0,vm,Y),[-ux,0,-uy],wc);R.tri(P(u1,v0,y),P(u1,v1,y),P(u1,vm,Y),[ux,0,uy],wc)}
+ else{face(P(u0,v1,y),P(u0,v0,y),P(ra,vm,Y));face(P(u1,v0,y),P(u1,v1,y),P(rb,vm,Y))}
+ // 軒裏
+ {const a=P(u0,v0,y),b=P(u0,v1,y),cc=P(u1,v1,y),d=P(u1,v0,y);const cr=(b[0]-a[0])*(cc[2]-a[2])-(b[2]-a[2])*(cc[0]-a[0]);const sc=new T.Color('#5a5048');if(cr<0)R.quad(a,b,cc,d,[0,-1,0],sc);else R.quad(a,d,cc,b,[0,-1,0],sc)}}
+
+// ---- 電柱・電線・街灯・信号機（写真のプノンペンの通り） ----
+let LAMPS=[],SIGS=[],LAMPMAT=null;
+function buildStreet(){
+ let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const PB=new Batch(new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:.1}));
+ LAMPMAT=new T.MeshStandardMaterial({color:'#fff4d6',emissive:'#ffe2a8',emissiveIntensity:.15,roughness:.4});const LB=new Batch(LAMPMAT);
+ const WP=[];const m=K,hx=HX*K;
+ const wire=(a,b,sag)=>{const n=7;for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,f=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),a[2]+(b[2]-a[2])*t];WP.push(...f(t0),...f(t1))}};
+ LAMPS=[];SIGS=[];
+ for(const r of RALL){if(r.t>4)continue;const pts=r.pts;let acc=0,nextP=8*m,nextL=12*m,prev=null,pc=0,side=1;
+  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],L=Math.hypot(b[0]-a[0],b[2]-a[2]);if(L<1e-6)continue;const dx=(b[0]-a[0])/L,dz=(b[2]-a[2])/L;
+   const near=routeWithin(a[0],a[2],24*MS)&&a[1]<.1;
+   while(nextP<acc+L){const t=(nextP-acc)/L,cx=a[0]+(b[0]-a[0])*t,cz=a[2]+(b[2]-a[2])*t;nextP+=(30+rnd()*10)*m;
+    if(!near){prev=null;continue}
+    const off=r.w/2+1.3*m,x=cx-dz*off,z=cz+dx*off;if(inWater(x,z)||nearRoute(x,z,.9)){prev=null;continue}
+    const y=groundY(x,z),H=9*hx;
+    PB.add(GCYL,mtx(x,y+H/2,z,0,.32*m,H,.32*m),'#8e8a82');
+    const ry=Math.atan2(dx,dz);PB.add(GBOX,mtx(x,y+H-.4*hx,z,ry,1.9*m,.12*m,.12*m),'#6b6862');
+    if(pc%5===2)PB.add(GBOX,mtx(x-dz*.35*m,y+H-1.6*hx,z+dx*.35*m,ry,.7*m,1.1*hx,.5*m),'#7c7f80');
+    if(pc%3===1)PB.add(GBOX,mtx(x,y+H-2.3*hx,z,ry,.5*m,.5*hx,.35*m),'#3b3b3b'); // 電線の束の箱
+    const top=[x,y+H-.25*hx,z];
+    if(prev){const ws=[[-.8,0],[-.4,.12],[0,.05],[.4,.2],[.8,.1],[.1,.9],[-.2,1.3]];for(const [o,h] of ws){const ox=dx*o*m,oz=dz*o*m;wire([prev[0]+ox,prev[1]-h*hx,prev[2]+oz],[top[0]+ox,top[1]-h*hx,top[2]+oz],(.5+rnd()*.6)*hx)}}
+    if(pc%3===0){const ox=cx+dz*off,oz=cz-dx*off;const oy=groundY(ox,oz)+7*hx;for(const h of [0,.3])wire([top[0],top[1]-h*hx,top[2]],[ox,oy-h*hx,oz],.6*hx)}
+    prev=top;pc++}
+   if(r.t<=2&&near)while(nextL<acc+L){const t=(nextL-acc)/L,cx=a[0]+(b[0]-a[0])*t,cz=a[2]+(b[2]-a[2])*t;nextL+=36*m;side=-side;
+    const off=(r.w/2+.6*m)*side,x=cx-dz*off,z=cz+dx*off;if(inWater(x,z)||nearRoute(x,z,.9))continue;const y=groundY(x,z),H=10*hx;
+    PB.add(GCYL,mtx(x,y+H/2,z,0,.22*m,H,.22*m),'#b9bcbf');
+    const ax=dz*side,az=-dx*side;const ex=x+ax*2.4*m,ez=z+az*2.4*m;PB.add(GBOX,mtx((x+ex)/2,y+H,(z+ez)/2,Math.atan2(ax,az),.1*m,.1*m,2.4*m),'#b9bcbf');
+    LB.add(GBOX,mtx(ex,y+H-.08*hx,ez,Math.atan2(ax,az),.35*m,.12*hx,.8*m),'#ffffff');LAMPS.push([ex,y+H-.15*hx,ez])}
+   if(nextL<acc+L)nextL=acc+L+1e-6;acc+=L}}
+ // 信号機：ボードの道の近くの大きな交差点
+ for(const j of RJ){if(j[2]<5*m||!routeWithin(j[0],j[1],18*MS))continue;const x=j[0]+j[2]*.75,z=j[1]+j[2]*.75;if(inWater(x,z)||nearRoute(x,z,.9))continue;const y=groundY(x,z),H=6*hx;
+  PB.add(GCYL,mtx(x,y+H/2,z,0,.25*m,H,.25*m),'#c2c4c6');PB.add(GBOX,mtx(x-1.8*m,y+H,z-1.8*m,Math.PI/4,.12*m,.12*m,5.2*m),'#c2c4c6');
+  PB.add(GBOX,mtx(x-3.4*m,y+H-.4*hx,z-3.4*m,Math.PI/4,1.3*m,.45*hx,.35*m),'#e8e8e6');SIGS.push([x-3.4*m,y+H-.4*hx,z-3.4*m,rnd()<.5?0:1])}
+ PB.build(true);LB.build(false);
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(WP,3));
+ const wl=new T.LineSegments(g,new T.LineBasicMaterial({color:'#1b1b1d',transparent:true,opacity:.8}));scene.add(wl);
+}
+
+// ---- 夜の街：街灯の光だまり・ランプの光・信号 ----
+let NIGHTOBJ=null;
+function buildNightLights(){const G=[],C=[],P=[],I=[],U=[];let o=0;const hx=HX*K;
+ for(const l of LAMPS){G.push(l[0],l[1],l[2]);C.push(1,.86,.6);const r=7*K,y=groundY(l[0],l[2])+.03;P.push(l[0]-r,y,l[2]-r,l[0]+r,y,l[2]-r,l[0]+r,y,l[2]+r,l[0]-r,y,l[2]+r);U.push(0,0,1,0,1,1,0,1);I.push(o,o+2,o+1,o,o+3,o+2);o+=4}
+ for(const sg of SIGS){G.push(sg[0],sg[1],sg[2]);sg[3]?C.push(.2,1,.55):C.push(1,.15,.12)}
+ const glowT=canvasTex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.5)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
+ const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(G,3));pg.setAttribute('color',new T.Float32BufferAttribute(C,3));
+ const pm=new T.PointsMaterial({size:2.2*K*6,map:glowT,vertexColors:true,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,sizeAttenuation:true,toneMapped:false});
+ const pts=new T.Points(pg,pm);pts.frustumCulled=false;scene.add(pts);
+ const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(P,3));fg.setAttribute('uv',new T.Float32BufferAttribute(U,2));fg.setIndex(I);
+ const fm=new T.MeshBasicMaterial({map:glowT,color:'#ffcf8a',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
+ const pool=new T.Mesh(fg,fm);pool.renderOrder=3;pool.frustumCulled=false;scene.add(pool);
+ NIGHTOBJ={pts,pool,pm,fm}}
+function setNightVis(n){NIGHTU.value=n;if(SIGNMAT)SIGNMAT.emissiveIntensity=n*1.1;if(LAMPMAT)LAMPMAT.emissiveIntensity=.15+n*3.2;if(NIGHTOBJ){NIGHTOBJ.pm.opacity=n;NIGHTOBJ.fm.opacity=n*.55;NIGHTOBJ.pts.visible=NIGHTOBJ.pool.visible=n>.02}}
+
+// ---- 看板・屋台・停めてあるバイクとトゥクトゥク（写真の通りの生活感） ----
+const SIGNS=[['ហាងកាហ្វេ','COFFEE','#6b3a1f','#fff3d6'],['ភោជនីយដ្ឋាន','RESTAURANT','#c8141c','#fff'],['ឱសថស្ថាន','PHARMACY','#14864a','#fff'],['ម៉ាត','MINI MART 24','#f2c21a','#1a1a1a'],
+ ['ហាងទូរស័ព្ទ','PHONE SHOP','#1449a8','#fff'],['ខារ៉ាអូខេ','KTV','#2a1350','#ff5ad1'],['ផ្ទះសំណាក់','GUEST HOUSE','#f4f1e8','#1d4f91'],['ម៉ាស្សា','MASSAGE','#7a1f5c','#ffd6f0'],
+ ['គុយទាវ','NOODLE SOUP','#d7141a','#ffe36b'],['សាច់អាំង','BBQ','#1d1d1d','#ffb347'],['ជាងកាត់ដេរ','TAILOR','#2e6f8e','#fff'],['ជួសជុលម៉ូតូ','MOTO REPAIR','#e0601a','#fff'],
+ ['ហាងមាស','GOLD SHOP','#b30f14','#ffd54a'],['ធនាគារ','BANK','#0b2f6b','#fff'],['ហាងនំ','BAKERY','#f7d9b5','#8a3b12'],['ហាងលក់គ្រឿងទេស','GROCERY','#2f8f3a','#fffbe0']];
+let SIGNMAT=null;
+function signAtlas(){const W=1024,H=512,cw=256,chh=64;const draw=g=>{g.clearRect(0,0,W,H);SIGNS.forEach((sg,i)=>{const x=(i%4)*cw,y=Math.floor(i/4)*chh*2;
+  for(const v of [0,1]){const yy=y+v*chh;g.fillStyle=sg[2];g.fillRect(x,yy,cw,chh);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;g.strokeRect(x+3,yy+3,cw-6,chh-6);
+   g.fillStyle=sg[3];g.textAlign='center';g.textBaseline='middle';
+   if(v===0){g.font='700 26px "Noto Sans Khmer",sans-serif';g.fillText(sg[0],x+cw/2,yy+24,cw-20);g.font='800 15px "Barlow Condensed",sans-serif';g.fillText(sg[1],x+cw/2,yy+50,cw-20)}
+   else{g.font='800 30px "Barlow Condensed",sans-serif';g.fillText(sg[1],x+cw/2,yy+34,cw-16)}}})};
+ const t=canvasTex(W,H,draw);t.anisotropy=4;if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{const c=t.image,g=c.getContext('2d');draw(g);t.needsUpdate=true});return t}
+function buildProps(){let seed=21;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const m=K,hx=HX*K;
+ const SR=new Raw(),PB=new Batch(new T.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.05}));
+ const sat=signAtlas();SIGNMAT=new T.MeshStandardMaterial({map:sat,emissiveMap:sat,emissive:'#ffffff',emissiveIntensity:0,roughness:.6,side:T.DoubleSide});
+ const wc=new T.Color('#ffffff');
+ const sign=(cx,cy,cz,ux,uz,nx,nz,w,h,id,v)=>{const u0=(id%4)/4,u1=u0+.25,row=Math.floor(id/4)*2+v,v1=1-row/8,v0=v1-1/8;
+  const a=[cx-ux*w/2,cy-h/2,cz-uz*w/2],b=[cx+ux*w/2,cy-h/2,cz+uz*w/2],c=[cx+ux*w/2,cy+h/2,cz+uz*w/2],d=[cx-ux*w/2,cy+h/2,cz-uz*w/2];SR.quad(a,b,c,d,[nx,0,nz],wc,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]])};
+ const box=(x,y,z,ry,sx,sy,sz,c)=>PB.add(GBOX,mtx(x,y+sy/2,z,ry,sx,sy,sz),c);
+ const moto=(x,z,ry,c)=>{const y=groundY(x,z);box(x,y+.28*m,z,ry,.35*m,.45*m,1.7*m,c);box(x,y+.62*m,z,ry,.3*m,.14*m,.7*m,'#1a1a1a');box(x,y,z,ry,.1*m,.55*m,1.75*m,'#222')};
+ const tuk=(x,z,ry)=>{const y=groundY(x,z),c=['#f2f2ee','#f2f2ee','#1f5fbf','#f3c614','#2b2b2b'][Math.floor(rnd()*5)];box(x,y+.25*m,z,ry,1.3*m,.95*m,2.7*m,c);box(x,y+1.2*m,z,ry,1.35*m,.08*m,2.6*m,'#1d1d1d');
+  const fx=Math.sin(ry),fz=Math.cos(ry);for(const s of [-1,1])box(x+fz*.6*m*s,y+1.1*m-.9*m,z-fx*.6*m*s,ry,.05*m,.95*m,.05*m,'#333');box(x,y,z,ry,1.2*m,.3*m,2.5*m,'#151515')};
+ const cart=(x,z,ry)=>{const y=groundY(x,z),c=['#f3c614','#d7141a','#1d63c8','#f4f4f0'][Math.floor(rnd()*4)];box(x,y+.15*m,z,ry,1.5*m,1.0*m,.75*m,c);box(x,y+1.15*m,z,ry,1.45*m,.5*m,.7*m,'#cfe6ee');box(x,y+1.65*m,z,ry,1.5*m,.06*m,.75*m,c);
+  const fx=Math.sin(ry),fz=Math.cos(ry),ux=x-fx*1.1*m,uz=z-fz*1.1*m;PB.add(GCYL,mtx(ux,y+1.2*m,uz,0,.05*m,2.4*m,.05*m),'#ddd');
+  PB.add(GCONE,mtx(ux,y+2.45*m,uz,rnd()*3,2.7*m,.55*m,2.7*m),['#ef6a1c','#f07a1e','#e0301e','#1f7fd0'][Math.floor(rnd()*4)]);
+  for(let k=0;k<3+Math.floor(rnd()*4);k++){const a=rnd()*6.28,r=(.9+rnd()*1.1)*m;const cx=ux+Math.cos(a)*r,cz=uz+Math.sin(a)*r;box(cx,y,cz,a,.42*m,.45*m,.42*m,'#d81e1e');box(cx,y+.45*m,cz+0,a,.42*m,.4*m,.06*m,'#d81e1e')}
+  box(ux,y,uz,0,.8*m,.7*m,.8*m,'#e6e2da')};
+ const F=CITY.fill;let nS=0;
+ for(let i=0;i<F.length;i+=7){const x=F[i]*K,z=F[i+1]*K,ry=F[i+2]/1000,w=F[i+3]/10*K,d=F[i+4]/10*K,fl=F[i+5];if(!routeWithin(x,z,20*MS))continue;
+  const fx=Math.sin(ry),fz=Math.cos(ry),rx=Math.cos(ry),rz=-Math.sin(ry);const frX=x-fx*d/2,frZ=z-fz*d/2;
+  // 1階の上の看板（店の正面）
+  if(rnd()<.75){const id=Math.floor(rnd()*SIGNS.length),sh=1.25*hx;sign(frX-fx*.12*m,3.1*hx+sh/2,frZ-fz*.12*m,-rx,-rz,-fx,-fz,w*.92,sh,id,rnd()<.6?0:1);nS++}
+  // 縦の突き出し看板
+  if(fl>=3&&rnd()<.25){const id=Math.floor(rnd()*SIGNS.length),px=frX-fx*.9*m+rx*w*.42,pz=frZ-fz*.9*m+rz*w*.42,yy=(3.3*fl*.6+1.5)*hx;
+   sign(px,yy,pz,-fx,-fz,rx,rz,1.6*m,.55*hx,id,1)}
+  // 歩道の上：バイク・屋台・トゥクトゥク
+  const sx=frX-fx*1.4*m,sz=frZ-fz*1.4*m,r=rnd();
+  if(r<.55){const n=1+Math.floor(rnd()*3);for(let k=0;k<n;k++){const o=(k-(n-1)/2)*.75*m;moto(sx+rx*o,sz+rz*o,ry+(rnd()-.5)*.3,['#d7141a','#13284f','#f4f4f4','#222','#9a9a9a','#e8e0c8'][Math.floor(rnd()*6)])}}
+  else if(r<.72)cart(frX-fx*1.2*m,frZ-fz*1.2*m,ry+Math.PI/2);
+  else if(r<.8)tuk(frX-fx*3.2*m,frZ-fz*3.2*m,ry+Math.PI/2);}
+ // 高めの建物の屋上看板
+ const Bd=CITY.b;let o=0;while(o<Bd.length){const n=Bd[o],hm=Bd[o+1];const p0=[Bd[o+3]*K,Bd[o+4]*K];o+=3+n*2;
+  if(hm<14||hm>40||rnd()>.18||!routeWithin(p0[0],p0[1],18*MS))continue;}
+ if(SR.P.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(SR.P,3));g.setAttribute('normal',new T.Float32BufferAttribute(SR.N,3));g.setAttribute('uv',new T.Float32BufferAttribute(SR.U,2));g.computeBoundingSphere();const ms=new T.Mesh(g,SIGNMAT);ms.receiveShadow=true;scene.add(ms)}
+ PB.build(true);
+}
 function buildCity(){
  const tx=texs();initBatches();
  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  // 区画ごとにまとめる（遠くは描かない）
- const CH=new Map();const ch=(x,z)=>{const k=chunkKey(x,z);if(!CH.has(k))CH.set(k,{w:new Raw(),r:new Raw(),g:new Raw(),t:new Raw(),cx:(Math.floor(x/CHUNK)+.5)*CHUNK,cz:(Math.floor(z/CHUNK)+.5)*CHUNK});return CH.get(k)};
+ const CH=new Map();const ch=(x,z)=>{const k=chunkKey(x,z);if(!CH.has(k))CH.set(k,{w:new Raw(),r:new Raw(),p:new Raw(),g:new Raw(),t:new Raw(),cx:(Math.floor(x/CHUNK)+.5)*CHUNK,cz:(Math.floor(z/CHUNK)+.5)*CHUNK});return CH.get(k)};
  const WALL=['#ead9b0','#e2d6c4','#efc79a','#d6e0d0','#e8c0b0','#f2ede2','#dcc98e','#c8d8e2','#f0d6a8','#e9c97a'],ROOF=['#a9583a','#8d8a84','#c4c0b6','#7c4a36','#b0a89a','#9a9a96'];
  const col=new T.Color(),rc=new T.Color(),up=[0,1,0];
  const Bd=CITY.b;let o=0;
@@ -1264,7 +1408,10 @@ function buildCity(){
   const R=glass?C.g:C.w;let per=0;const bay=4.2*K;R.s=glass?2:hm>32?[1,5,6,5][Math.floor(rnd()*4)]:(t===8||t===9||t===6)?7:A<700?(rnd()<.15?3:0):[1,5,0][Math.floor(rnd()*3)];
   for(let i=0;i<pts.length;i++){const a=pts[i],c=pts[(i+1)%pts.length];const L=Math.hypot(c.x-a.x,c.y-a.y);const nx=c.y-a.y,nz=-(c.x-a.x),nl=Math.hypot(nx,nz)||1;
    const u0=Math.round(per/bay),u1=u0+Math.max(1,Math.round(L/bay)),vv=Math.max(1,Math.round(hm/3.3));R.quad([a.x,y0,a.y],[c.x,y0,c.y],[c.x,y0+h,c.y],[a.x,y0+h,a.y],[-nx/nl,0,-nz/nl],col,[[u0,0],[u1,0],[u1,vv],[u0,vv]]);per+=L}
-  R.s=0;if(hm<40&&A>40&&rnd()<.6){const tc=new T.Color(rnd()<.5?'#2a3f6a':'#e8e4dc');const sz=.07+rnd()*.05;C.r.box(cx+(rnd()-.5)*.12,y0+h,cz+(rnd()-.5)*.12,sz,sz*1.4,sz,tc);if(rnd()<.5)C.r.box(cx+(rnd()-.5)*.2,y0+h,cz+(rnd()-.5)*.2,.1,.05,.07,new T.Color('#bdbab2'))}
+  R.s=0;
+  // 低い建物は勾配屋根（赤茶の瓦・えんじ・青いトタン・灰色の金属）
+  if(hm<=24&&A>35&&A<2500&&!glass){const mr=minRect(pts);if(mr&&mr.area<=Math.abs(area)*1.35){roofP(C.p,mr,y0+h,rnd);continue}}
+  if(hm<40&&A>40&&rnd()<.6){const tc=new T.Color(rnd()<.5?'#2a3f6a':'#e8e4dc');const sz=.07+rnd()*.05;C.r.box(cx+(rnd()-.5)*.12,y0+h,cz+(rnd()-.5)*.12,sz,sz*1.4,sz,tc);if(rnd()<.5)C.r.box(cx+(rnd()-.5)*.2,y0+h,cz+(rnd()-.5)*.2,.1,.05,.07,new T.Color('#bdbab2'))}
   const tri=T.ShapeUtils.triangulateShape(pts,[]);for(const tr of tri){let [p,q,r]=[pts[tr[0]],pts[tr[1]],pts[tr[2]]];if((q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x)>0){const t2=q;q=r;r=t2}C.r.tri([p.x,y0+h,p.y],[q.x,y0+h,q.y],[r.x,y0+h,r.y],up,rc)}
  }
  // 補完のショップハウス（間口4〜10m・奥行き10〜18m、2〜5階建て）
@@ -1274,16 +1421,17 @@ function buildCity(){
   const cs=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]];
   for(let k=0;k<4;k++){const [a1,b1]=cs[k],[a2,b2]=cs[(k+1)%4];const ex=(a1+a2)/2,ez=(b1+b2)/2,nl=Math.hypot(ex,ez)||1;const nn=[(rx*ex+fx*ez)/nl,0,(rz*ex+fz*ez)/nl];const L=Math.hypot(a2-a1,b2-b1);
    C.w.s=k===0||k===2?0:5;C.w.quad(P(a2,b2,0),P(a1,b1,0),P(a1,b1,h),P(a2,b2,h),nn,col,[[0,0],[Math.max(1,Math.round(L/FB)),0],[Math.max(1,Math.round(L/FB)),fl],[0,fl]])}C.w.s=0;
-  C.r.quad(P(-w/2,-d/2,h),P(-w/2,d/2,h),P(w/2,d/2,h),P(w/2,-d/2,h),up,rc)}
+  if(fl<=4&&rnd()<.6){const L2=Math.max(w,d)/2,W2=Math.min(w,d)/2,al=w>=d;roofP(C.p,{ux:al?rx:fx,uy:al?rz:fz,u0:-L2,u1:L2,v0:-W2,v1:W2,off:[x,z]},h,rnd)}
+  else C.r.quad(P(-w/2,-d/2,h),P(-w/2,d/2,h),P(w/2,d/2,h),P(w/2,-d/2,h),up,rc)}
  // 空き地の木（本物の木のモデル）
  {const TRd=CITY.trees;for(let i=0;i<TRd.length;i+=3){const x=TRd[i]*K,z=TRd[i+1]*K,kind=TRd[i+2];if(nearRoute(x,z,1.3))continue;const r=rnd();
    if(kind===2&&r<.5)addInst('BUSH',x,0,z,(.35+rnd()*.2)*MS,rnd()*6);else if(r<.3)palm(x,z,rnd,false,.4);else rainTree(x,z,rnd,.95)}}
  const mT=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true,side:T.DoubleSide});
  const mW=facadeMat(),mR=new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),mG=new T.MeshStandardMaterial({vertexColors:true,map:tx.glass,roughness:.15,metalness:.35,envMapIntensity:1.3});
- CHUNKS=[];for(const [key,C] of CH.entries()){const ms=[C.w.mesh(mW),C.r.mesh(mR),C.g.mesh(mG),C.t.mesh(mT)].filter(Boolean);const E={x:C.cx,z:C.cz,ms};CHUNKS.push(E);CHM.set(key,E)}
+ CHUNKS=[];for(const [key,C] of CH.entries()){const ms=[C.w.mesh(mW),C.r.mesh(mR),C.p.mesh(roofMat()),C.g.mesh(mG),C.t.mesh(mT)].filter(Boolean);const E={x:C.cx,z:C.cz,ms};CHUNKS.push(E);CHM.set(key,E)}
  // 並木（大きな道沿いにヤシ、その他に雨の木）
  for(const r of ROADL){if(r.t>1)continue;for(let i=0;i<r.d.length-1;i++){const a=r.d[i],b=r.d[i+1],L=Math.hypot(b[0]-a[0],b[2]-a[2]);if(a[1]>.1||!routeWithin(a[0],a[2],22*MS))continue;const n=Math.floor(L/(1.4*MS));const dx=(b[0]-a[0])/L,dz=(b[2]-a[2])/L;
-  for(let k=0;k<n;k++){const t=(k+.5)/n;for(const s of [-1,1]){const x=a[0]+(b[0]-a[0])*t-dz*(r.w/2+.12*MS)*s,z=a[2]+(b[2]-a[2])*t+dx*(r.w/2+.12*MS)*s;if(inWater(x,z)||nearRoute(x,z,1.35))continue;(k%3===2)?lamp(x,z):palm(x,z,rnd,false,.38)}}}}
+  for(let k=0;k<n;k++){const t=(k+.5)/n;for(const s of [-1,1]){const x=a[0]+(b[0]-a[0])*t-dz*(r.w/2+.12*MS)*s,z=a[2]+(b[2]-a[2])*t+dx*(r.w/2+.12*MS)*s;if(inWater(x,z)||nearRoute(x,z,1.35))continue;if(k%3!==2)palm(x,z,rnd,false,.38)}}}}
  // 公園の木
  const G=CITY.green;for(let oo=0;oo<G.length;){const t=G[oo],n=G[oo+1];const pts=undelta(G,oo+2,n,2);oo+=2+n*2;if(t===1)continue;
   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])});const area=(x1-x0)*(z1-z0);
@@ -1499,6 +1647,7 @@ function makeChar(i,name,look){
 function mk2(parent,geo,mat,x,y,z){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m}
 let KRAMA={};function kramaTex(c){if(KRAMA[c])return KRAMA[c];return KRAMA[c]=canvasTex(32,32,g=>{g.fillStyle='#f4f1ea';g.fillRect(0,0,32,32);g.fillStyle=c;for(let i=0;i<32;i+=8){g.fillRect(i,0,4,32);g.fillRect(0,i,32,4)}})}
 
+let NIGHT=(()=>{try{return new URLSearchParams(location.search).get('t')==='night'}catch(e){return false}})(),GT=0,NT=0,NTL=-1,ENV0=null,ENVN=null;
 // ================= シーン構築（プノンペン） =================
 function initScene(){
  renderer=new T.WebGLRenderer({antialias:true});
@@ -1507,9 +1656,9 @@ function initScene(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
  renderer.domElement.className='gl';
  view.prepend(renderer.domElement);$('#err').remove();
- scene=new T.Scene();HOR=new T.Color('#f1e6cf');scene.background=HOR.clone();scene.fog=new T.Fog(HOR.clone(),150,520);
- {const sg=new T.SphereGeometry(4000,32,16),cs=[],top=new T.Color('#3f8fd8'),pos=sg.attributes.position;for(let i=0;i<pos.count;i++){const y=pos.getY(i)/4000,c=HOR.clone().lerp(top,Math.pow(Math.max(0,y),.5));cs.push(c.r,c.g,c.b)}sg.setAttribute('color',new T.Float32BufferAttribute(cs,3));sky=new T.Mesh(sg,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false,toneMapped:false,depthWrite:false}));scene.add(sky);
-  try{const pm=new T.PMREMGenerator(renderer),es=new T.Scene();es.add(sky.clone());const sunB=new T.Mesh(new T.SphereGeometry(12,12,8),new T.MeshBasicMaterial({color:'#fff6dd'}));sunB.position.set(90,120,70);es.add(sunB);scene.environment=pm.fromScene(es,.03).texture;pm.dispose()}catch(e){console.warn(e)}}
+ scene=new T.Scene();HOR=new T.Color('#cad7e3');scene.background=HOR.clone();scene.fog=new T.Fog(HOR.clone(),150,520);
+ {const sg=new T.SphereGeometry(4000,32,16),cs=[],top=new T.Color('#4a8bd6'),pos=sg.attributes.position;for(let i=0;i<pos.count;i++){const y=pos.getY(i)/4000,c=HOR.clone().lerp(top,Math.pow(Math.max(0,y),.5));cs.push(c.r,c.g,c.b)}sg.setAttribute('color',new T.Float32BufferAttribute(cs,3));sky=new T.Mesh(sg,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false,toneMapped:false,depthWrite:false}));scene.add(sky);
+  try{const pm=new T.PMREMGenerator(renderer),es=new T.Scene();es.add(sky.clone());const sunB=new T.Mesh(new T.SphereGeometry(12,12,8),new T.MeshBasicMaterial({color:'#fff6dd'}));sunB.position.set(90,120,70);es.add(sunB);scene.environment=pm.fromScene(es,.03).texture;ENV0=scene.environment;{const en=new T.Scene();const sk=sky.clone();sk.material=sky.material.clone();sk.material.color.set('#0d1426');en.add(sk);ENVN=pm.fromScene(en,.03).texture}pm.dispose()}catch(e){console.warn(e)}}
  cam=new T.PerspectiveCamera(42,1,.1,9000);
  hemi=new T.HemisphereLight('#eaf2ff','#6a5038',.34);scene.add(hemi);
  sun=new T.DirectionalLight('#ffe8c2',1.45);sun.position.set(14,28,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
@@ -1518,7 +1667,7 @@ function initScene(){
  setCourse(CFG.rules.course||'full',seasonOf(CFG.rules.season));buildBoard();
  P0=new T.Vector3(LMQ.podium.x,0,LMQ.podium.z);P0.y=groundY(P0.x,P0.z);
  buildTerrain();buildRoads();
- buildPodium();buildLandmarks();buildCity();buildMovers();buildStage();initFX();
+ buildPodium();buildLandmarks();buildCity();buildStreet();buildProps();buildNightLights();buildMovers();buildStage();initFX();
  // 地名ラベル（全体マップの時だけ表示）
  LMK.forEach(L=>{const s=textSprite(L.n,'#0a1630e6','#ffffff',4.2*MS);s.material.depthTest=false;const top=(L.k==='vattanac'?18:L.k==='hotel'?10:L.k==='kohpich'?9:7)*MS;s.position.set(L.x,L.g.position.y+top,L.z);s.userData.lm=1;scene.add(s);LABELS.push(s)});
  [['トンレサップ川',22,-80],['メコン川',118,-30],['バサック川',90,112],['チャクトムック（川の合流点）',94,4]].forEach(([n,x,z])=>{const s=textSprite(n,'#1c4f6ee6','#e8f6ff',5*MS);s.position.set(x*MS,4*MS,z*MS);scene.add(s);LABELS.push(s)});
@@ -1645,7 +1794,7 @@ function popup(p,text,color,big){
  const t0=performance.now();anims.push(t=>{const k=(t-t0)/(big?900:1500);s.position.y+=.012;s.material.opacity=1-Math.max(0,k-.6)/.4;const sc=sc0*(k<.12?k/.12*1.2:1);s.scale.set(sc*4,sc,1);if(k>=1){scene.remove(s);return true}});
 }
 function hl(i,lane){if(!ring)return;const P=lane==='B'&&TPB[i]?TPB[i]:TP[i];ring.visible=true;ring.scale.setScalar(1);ring.position.set(P.x,P.y+.36,P.z)}
-const ZL=[{tint:'#ffe9cc',sun:'#ffe2b0',si:1.45,hi:.32},{tint:'#fff6e6',sun:'#fff0d0',si:1.55,hi:.33},{tint:'#fff1dc',sun:'#ffe8c4',si:1.5,hi:.32},{tint:'#ffd29a',sun:'#ffc983',si:1.4,hi:.3},{tint:'#ff9a6a',sun:'#ff8a45',si:1.25,hi:.27}];
+const ZL=[{tint:'#f3f4f6',sun:'#ffe6be',si:1.45,hi:.32},{tint:'#ffffff',sun:'#fff0d6',si:1.55,hi:.33},{tint:'#fbfaf6',sun:'#ffe8c8',si:1.5,hi:.32},{tint:'#ffe2b8',sun:'#ffc983',si:1.4,hi:.3},{tint:'#ff9a6a',sun:'#ff8a45',si:1.25,hi:.27}];
 
 let theta=0,phi=.95,dist=70,distT=70;const camT=T?new T.Vector3():null,focus=T?new T.Vector3():null;
 function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?58:42;cam.updateProjectionMatrix();fxResize()}
@@ -1689,6 +1838,15 @@ function loop(t){
  const zl=ZL[camMode==='home'?0:camMode==='title'?1:camMode==='podium'?4:curP?Math.max(0,zoneIdx(curP.pos)):1];
  tmpC.set(zl.tint);sky.material.color.lerp(tmpC,.02);scene.fog.color.copy(HOR).multiply(sky.material.color);scene.background.copy(scene.fog.color);
  tmpC.set(zl.sun);sun.color.lerp(tmpC,.02);sun.intensity+=(zl.si-sun.intensity)*.02;hemi.intensity+=(zl.hi-hemi.intensity)*.02;
+ // 夜の街：空・霧・光をまとめて暗くする（NTは0=昼〜1=夜）
+ // 昼夜はプレイ中に自然に移り変わる（約4分で1日。朝から始まり、夕方→夜→明け方）
+ const playing=camMode!=='home'&&camMode!=='title';if(playing)GT+=dt;const ph=((GT/240)+.08)%1;
+ const nAmt=ph<.5?0:ph<.6?(ph-.5)/.1:ph<.86?1:ph<.96?1-(ph-.86)/.1:0,dusk=playing?Math.max(0,1-Math.abs(ph-.55)/.07)+Math.max(0,1-Math.abs(ph-.92)/.06)*.6:0;
+ NT+=((NIGHT?1:playing?nAmt:0)-NT)*Math.min(1,dt*1.5);if(Math.abs(NT-NTL)>.002||NTL<0){NTL=NT;setNightVis(NT);if(ENV0)scene.environment=NT>.5?ENVN:ENV0}
+ if(dusk>.01){tmpC.set('#ff9455');sky.material.color.lerp(tmpC,dusk*.06);sun.color.lerp(tmpC,dusk*.08)}
+ if(NT>.001){tmpC.set('#141d33');sky.material.color.lerp(tmpC,NT*.9);scene.fog.color.copy(HOR).multiply(sky.material.color);scene.background.copy(scene.fog.color);
+  const k=1-NT;sun.intensity=sun.intensity*k+.2*NT;tmpC.set('#8ea6e0');sun.color.lerp(tmpC,NT);hemi.intensity=hemi.intensity*k+.17*NT;
+  sky.material.color.lerp(tmpC.set(zl.tint),.02*(1-NT))}
  if(camMode==='title'){theta+=dt*.05;focus.copy(OVC)}
  else if(camMode==='home'){const c=homeCenter(),nar=view.clientWidth<=760;if(nar&&distT<13)distT=13.5;focus.set(c.x-(nar?0:1.6),c.y+(nar?-1.5:.8),c.z);theta=Math.sin(t*.0004)*.2;const sp=players[CFG.sel];if(ring&&sp&&sp.ch){ring.visible=true;ring.scale.setScalar(.42);ring.position.set(sp.ch.position.x,sp.ch.position.y+.05,sp.ch.position.z)}}
  else if(camMode==='overview')focus.copy(OVR);
